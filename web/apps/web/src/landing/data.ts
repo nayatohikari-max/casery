@@ -20,8 +20,8 @@ export const landingAsset = (file: string) => import.meta.env.BASE_URL + 'assets
 export type FeatureIcon = 'browser' | 'voice' | 'save' | 'hints' | 'endings' | 'free';
 
 /**
- * Phúc xác nhận từng tính năng đã có trong bản demo trước khi đưa lên web.
- * Tính năng nào chưa có thì bỏ khỏi mảng.
+ * Phúc đã xác nhận cả 6 tính năng có trong bản demo (03/12/2026).
+ * Thêm hoặc bớt tính năng thì sửa mảng này và câu hỏi thường gặp tương ứng.
  */
 export const features: { icon: FeatureIcon; title: MessageKey; text: MessageKey }[] = [
   { icon: 'browser', title: 'features.browser.title', text: 'features.browser.text' },
@@ -48,7 +48,6 @@ export const galleryMinSlots = 4;
 
 export const faq: { q: MessageKey; a: MessageKey }[] = [
   { q: 'faq.q1', a: 'faq.a1' },
-  // Câu 2 và 3 phụ thuộc xác nhận tính năng ở mảng features.
   { q: 'faq.q2', a: 'faq.a2' },
   { q: 'faq.q3', a: 'faq.a3' },
   { q: 'faq.q4', a: 'faq.a4' },

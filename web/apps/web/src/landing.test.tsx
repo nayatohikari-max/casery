@@ -34,7 +34,7 @@ describe('trang chủ', () => {
     renderAt('/');
     const h1s = screen.getAllByRole('heading', { level: 1 });
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]!.textContent).toBe('Sự thật nằm giữa các bạn');
+    expect(h1s[0]!.textContent).toBe('Nền tảng game trinh thám hay nhì vũ trụ');
     expect(screen.getByText(/Game phá án 3D chơi cùng bạn bè ngay trên trình duyệt/)).toBeTruthy();
     const hero = h1s[0]!.closest('section')!;
     await user.click(within(hero).getByRole('link', { name: 'Đăng ký chơi thử' }));
