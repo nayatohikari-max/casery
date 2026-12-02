@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+logs/
+*.log
+*.mov
+*.mp4
+
+!/apps/web/public/media/spy-trailer.mp4

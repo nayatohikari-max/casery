@@ -1,0 +1,853 @@
+/* Màn chào cuộn trang. --p (0..1) do useScrollScenes ghi cho từng cảnh; --page cho cả trang. */
+
+.landing {
+  --page: 0;
+  background: var(--ink);
+  color: var(--beige);
+  transition: opacity 0.8s ease;
+}
+.landing--leaving {
+  opacity: 0;
+}
+
+.landing__bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  pointer-events: none;
+}
+.landing__logo {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  font-size: 0.95rem;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+.landing__skip {
+  pointer-events: auto;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--beige);
+  background: rgb(11 15 23 / 0.6);
+  border: 1px solid rgb(232 220 196 / 0.35);
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.landing__skip:hover,
+.landing__skip:focus-visible {
+  border-color: var(--beige);
+}
+.landing__progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 21;
+  height: 3px;
+  background: var(--red);
+  transform-origin: left;
+  transform: scaleX(var(--page));
+}
+
+/* ---------- Khung cảnh ghim ---------- */
+
+.scene {
+  --p: 0;
+  position: relative;
+  height: calc(var(--h) * 100vh);
+}
+.scene__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.scene__text {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(560px, calc(100vw - 48px));
+}
+.scene__text--left {
+  left: max(24px, 7vw);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.scene__text--center {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  text-align: center;
+}
+.scene__text--bottom {
+  left: 50%;
+  bottom: 7vh;
+  max-width: min(820px, calc(100vw - 48px));
+  transform: translateX(-50%);
+  align-items: center;
+  text-align: center;
+}
+.scene__text--ink {
+  color: var(--paper-ink);
+}
+
+/* Dòng chữ hiện dần qua mốc --at, ẩn dần qua mốc --out. */
+.reveal {
+  --r: clamp(0, (var(--p) - var(--at, 0)) / 0.08, 1);
+  --o: clamp(0, (var(--p) - var(--out, 2)) / 0.06, 1);
+  margin: 0;
+  opacity: calc(var(--r) - var(--o));
+  transform: translateY(calc((1 - var(--r)) * 28px));
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  line-height: 1.5;
+}
+.reveal--big {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.6vw, 3rem);
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- 1. Mở đầu ---------- */
+
+.scene--hero .scene__pin {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 60%, #1c2638 0%, var(--ink) 70%);
+}
+.hero__fog {
+  position: absolute;
+  width: 80vw;
+  height: 40vh;
+  border-radius: 50%;
+  background: rgb(127 167 201 / 0.08);
+  filter: blur(60px);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.hero__fog--a {
+  left: -10vw;
+  top: 15vh;
+}
+.hero__fog--b {
+  right: -15vw;
+  bottom: 5vh;
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+@keyframes drift {
+  to {
+    transform: translateX(12vw);
+  }
+}
+.hero__dust span {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(232 220 196 / 0.45);
+  animation: rise calc(var(--d) * 1s) linear infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+@keyframes rise {
+  to {
+    transform: translate(3vw, -105vh);
+    opacity: 0;
+  }
+}
+.hero__content {
+  --fade: clamp(0, (var(--p) - 0.55) / 0.4, 1);
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 24px;
+  /* Không mờ hẳn để không có khung trống trước cảnh sau. */
+  opacity: calc(1 - var(--fade) * 0.75);
+  transform: translateY(calc(var(--p) * -80px)) scale(calc(1 - var(--p) * 0.08));
+}
+.hero__kicker {
+  margin: 0 0 12px;
+  font-family: var(--type);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.hero__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.7rem, 14vw, 12rem);
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  color: var(--paper);
+}
+.hero__title span {
+  display: inline-block;
+  transform: translateX(calc(var(--i) * var(--p) * 0.5em));
+}
+.hero__tagline {
+  margin: 20px auto 0;
+  max-width: 42ch;
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  color: var(--beige);
+}
+.hero__sub {
+  margin: 12px auto 0;
+  max-width: 46ch;
+  color: var(--muted);
+}
+.hero__cue {
+  position: absolute;
+  bottom: 6vh;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--type);
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  opacity: calc(1 - var(--p) * 4);
+}
+.hero__cue span {
+  display: inline-block;
+  animation: nudge 1.6s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- 2. Hồ sơ ---------- */
+
+.scene--file .scene__pin {
+  background: radial-gradient(ellipse at 60% 50%, #182234, var(--ink) 75%);
+}
+.file__stage {
+  --open: clamp(0, (var(--p) - 0.1) / 0.25, 1);
+  --slide: clamp(0, (var(--p) - 0.36) / 0.3, 1);
+  --zoom: clamp(0, (var(--p) - 0.8) / 0.2, 1);
+  position: absolute;
+  left: 68%;
+  top: 56%;
+  width: min(440px, 42vw);
+  aspect-ratio: 4 / 3;
+  transform: translate(-50%, -50%) scale(calc(1 + var(--zoom) * var(--zoom) * 10));
+  transform-origin: 50% 20%;
+}
+.file__folder {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+}
+.file__back,
+.file__cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(0deg, #ffffff04 0 1px, #35240b04 1px 3px),
+    linear-gradient(115deg, #b99b68, #b89a65 40%, #987643);
+  border: 1px solid #d4b984;
+  box-shadow:
+    inset 2px 2px 2px #ead4a166,
+    inset -2px -3px 3px #5a3d2144;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.5);
+}
+.file__cover {
+  transform-origin: top center;
+  transform: rotateX(calc(var(--open) * 165deg));
+  background:
+    linear-gradient(90deg, transparent 3%, #68491e22 3.2%, #e9cb9644 3.5%, transparent 4%),
+    repeating-linear-gradient(0deg, #ffffff05 0 1px, #35240b05 1px 3px),
+    radial-gradient(ellipse at 18% 12%, #ddc59a88, transparent 65%),
+    linear-gradient(125deg, #c7a674, #b3915e);
+  border-bottom: 5px solid #8d6c3c;
+  box-shadow:
+    inset 1px 1px 2px #f8e7bb88,
+    inset 0 -2px 2px #dec48d,
+    0 22px 32px #0005;
+  backface-visibility: hidden;
+}
+.file__tab {
+  position: absolute;
+  top: -26px;
+  left: 18px;
+  padding: 4px 14px;
+  border-radius: 6px 6px 0 0;
+  background: inherit;
+  font-family: var(--type);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: #3a2a12;
+}
+.file__tab--front {
+  backface-visibility: hidden;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: none;
+  font-size: 1.2rem;
+  border: 2px solid #3a2a12;
+  border-radius: 4px;
+}
+.file__paper {
+  position: absolute;
+  inset: 8% 10% 6%;
+  background:
+    linear-gradient(92deg, transparent 48%, #9e8e7212 49.5%, #fff9e955 50%, transparent 51%),
+    repeating-linear-gradient(0deg, #69573b05 0 1px, transparent 1px 3px),
+    linear-gradient(125deg, #fffaf0, #e7deca);
+  border: 1px solid #fff6df;
+  border-radius: 1px;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.25);
+  transform: translate(
+      calc(var(--slide) * (var(--k) - 1) * 80px),
+      calc(var(--slide) * -110px - var(--k) * 6px)
+    )
+    rotate(calc(var(--slide) * (var(--k) - 1) * 9deg));
+}
+.file__lines {
+  position: absolute;
+  inset: 35% 10% 19%;
+  opacity: 0.6;
+  background:
+    linear-gradient(90deg, transparent 69%, #eee6d6 69% 75%, transparent 75%),
+    repeating-linear-gradient(
+      180deg,
+      #4d535355 0 1px,
+      transparent 1px 8px,
+      #4d535355 8px 9px,
+      transparent 9px 17px
+    );
+  clip-path: polygon(0 0, 100% 0, 100% 48%, 81% 48%, 81% 55%, 100% 55%, 100% 100%, 0 100%);
+}
+.file__stamp {
+  position: absolute;
+  right: 10%;
+  bottom: 12%;
+  padding: 4px 12px;
+  border: 3px solid var(--red);
+  color: var(--red);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.15em;
+  transform: rotate(-12deg);
+  opacity: 0.85;
+}
+/* Phóng xuyên qua tờ giấy: màn hình chuyển dần sang màu giấy của cảnh sau. */
+.file__flash {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: clamp(0, (var(--p) - 0.9) / 0.1, 1);
+  pointer-events: none;
+}
+
+.file__cover-brand {
+  position: absolute;
+  top: 12%;
+  left: 10%;
+  font: 9px var(--type);
+  letter-spacing: 0.24em;
+  color: #5d492b;
+}
+.file__cover-rule {
+  position: absolute;
+  inset: 66% 10% auto;
+  height: 1px;
+  background: #73553355;
+  box-shadow:
+    0 17px #73553333,
+    0 34px #73553333;
+}
+.file__cover-seal {
+  position: absolute;
+  right: 10%;
+  bottom: 13%;
+  padding: 5px 12px;
+  border: 2px solid #823c31;
+  color: #823c31;
+  font: 700 12px var(--type);
+  letter-spacing: 0.2em;
+  transform: rotate(-9deg);
+  opacity: 0.8;
+}
+.file__barcode {
+  position: absolute;
+  bottom: 12%;
+  left: 10%;
+  width: 63px;
+  height: 20px;
+  opacity: 0.55;
+  background: repeating-linear-gradient(
+    90deg,
+    #443b2a 0 1px,
+    transparent 1px 3px,
+    #443b2a 3px 5px,
+    transparent 5px 7px
+  );
+}
+.file__document-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 8% 10% 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #575749;
+  color: #626356;
+  font: 7px var(--type);
+  letter-spacing: 0.1em;
+}
+.file__document-title {
+  position: absolute;
+  top: 22%;
+  left: 10%;
+  color: #343f40;
+  font: 700 12px var(--type);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.file__signature {
+  position: absolute;
+  bottom: 10%;
+  left: 12%;
+  width: 42px;
+  height: 15px;
+  border-bottom: 1px solid #39495588;
+  border-radius: 50%;
+  transform: skew(-35deg) rotate(-12deg);
+}
+.clue__lens::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border-top: 3px solid #fff9;
+  transform: rotate(-38deg);
+}
+.scene--clue .scene__text {
+  max-width: min(550px, calc(100vw - 48px));
+  text-shadow: 0 2px 22px #f8f1df;
+}
+
+/* ---------- 3. Kính lúp ---------- */
+
+.scene--clue .scene__pin {
+  background:
+    repeating-linear-gradient(0deg, #7e6f4b04 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 48% 42%, #f8f1df, #d9cdb3);
+}
+.clue__table {
+  --move: clamp(0, (var(--p) - 0.04) / 0.7, 1);
+  --grow: clamp(0, (var(--p) - 0.8) / 0.2, 1);
+  --x: calc(14% + var(--move) * 72%);
+  --y: calc(48% + sin(calc(var(--move) * 540deg)) * 16%);
+  --rad: calc(120px + var(--grow) * var(--grow) * 140vmax);
+  position: absolute;
+  inset: 0;
+}
+.clue__layer,
+.clue__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.clue__layer--blur {
+  filter: blur(2.5px) saturate(0.7);
+  opacity: 0.78;
+}
+.clue__layer--sharp {
+  clip-path: circle(var(--rad) at var(--x) var(--y));
+}
+.clue__lens {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 240px;
+  height: 240px;
+  margin: -120px 0 0 -120px;
+  border: 10px solid #393b3a;
+  background: linear-gradient(130deg, #ffffff45, transparent 35% 65%, #9dbac522);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #c6c4b9,
+    0 0 0 3px #b8b5a8 inset,
+    0 0 0 5px #222a2b inset,
+    5px 14px 18px #302a253b,
+    -3px -3px 2px #ffffff88;
+  opacity: calc(1 - var(--grow) * 3);
+}
+.clue__handle {
+  position: absolute;
+  left: 82%;
+  top: 82%;
+  width: 26px;
+  height: 120px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #111b1e, #4e5350 28%, #242d2b 55%, #111819);
+  border: 1px solid #74776a;
+  box-shadow:
+    inset 0 10px 0 #a8a58e,
+    inset 0 13px 0 #303936,
+    7px 9px 12px #34281b44;
+  transform: rotate(-45deg);
+  transform-origin: top center;
+}
+
+/* ---------- 4. Bảng chung ---------- */
+
+.scene--board .scene__pin {
+  background:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.04) 0 2px, transparent 3px) 0 0 / 22px
+      22px,
+    radial-gradient(ellipse at 50% 40%, #3a2c20, #1d150f 80%);
+}
+.board__cork {
+  position: absolute;
+  inset: 8vh 6vw 22vh;
+}
+.board__threads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.board__thread {
+  --d: clamp(0, (var(--p) - var(--at)) / 0.1, 1);
+  stroke: var(--red);
+  stroke-width: 0.35;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--d));
+}
+.board__thread--key {
+  stroke-width: 0.6;
+  filter: drop-shadow(0 0 1.2px #ff5a50);
+}
+.board__card {
+  --r: clamp(0, (var(--p) - var(--at)) / 0.06, 1);
+  position: absolute;
+  width: clamp(110px, 13vw, 170px);
+  padding: 22px 12px 14px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: 3px;
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.45);
+  opacity: var(--r);
+  transform: translateY(calc((1 - var(--r)) * -70px)) rotate(var(--rot));
+}
+.board__pin {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a80, var(--red));
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.5);
+}
+.board__label {
+  display: block;
+  font-family: var(--type);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+.board__scribble {
+  display: block;
+  height: 34px;
+  margin-top: 8px;
+  background: repeating-linear-gradient(180deg, transparent 0 9px, rgb(27 36 51 / 0.3) 9px 10px);
+}
+
+/* ---------- 5. Lời khai ---------- */
+
+.scene--talk .scene__pin {
+  background: #0a0d14;
+}
+.talk__lamp {
+  position: absolute;
+  left: 50%;
+  top: -10vh;
+  width: 90vw;
+  height: 90vh;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 0%, rgb(224 178 90 / 0.22), transparent 65%);
+  opacity: clamp(0, var(--p) * 4, 1);
+}
+.talk__row {
+  --split: clamp(0, (var(--p) - 0.4) / 0.3, 1);
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: clamp(16px, 5vw, 80px);
+}
+.talk__person {
+  --r: clamp(0, (var(--p) - var(--at)) / 0.08, 1);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  opacity: var(--r);
+  transform: translateY(calc((1 - var(--r)) * 40px));
+}
+.talk__slices {
+  position: relative;
+  width: clamp(110px, 12vw, 170px);
+  aspect-ratio: 200 / 260;
+}
+.talk__slice {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc((4 - var(--s)) * 20%) 0 calc(var(--s) * 20%));
+  transform: translate(
+    calc(var(--split) * (var(--s) - 2) * 9px),
+    calc(var(--split) * var(--dir) * 26px)
+  );
+}
+.talk__svg {
+  width: 100%;
+  height: 100%;
+  fill: #1b2433;
+  stroke: var(--blue);
+  stroke-width: 2;
+}
+.talk__quote {
+  max-width: 16ch;
+  text-align: center;
+  font-family: var(--type);
+  font-size: 0.95rem;
+  color: var(--beige);
+  opacity: calc(1 - var(--split) * 0.6);
+}
+
+/* ---------- 6. Đồng hồ ---------- */
+
+.scene--clock .scene__pin {
+  background: radial-gradient(ellipse at 50% 45%, #141c2a, var(--ink) 75%);
+}
+.clock__alarm {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgb(179 38 46 / 0.35), transparent 70%);
+  opacity: clamp(0, (var(--p) - 0.5) / 0.5, 1);
+}
+.clock__face {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: min(46vh, 70vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.clock__face svg {
+  width: 100%;
+  height: 100%;
+}
+.clock__rim {
+  fill: rgb(239 230 210 / 0.04);
+  stroke: var(--beige);
+  stroke-width: 2;
+}
+.clock__tick {
+  stroke: rgb(232 220 196 / 0.4);
+  stroke-width: 1;
+}
+.clock__tick--big {
+  stroke: var(--beige);
+  stroke-width: 2.5;
+}
+.clock__hand {
+  stroke-linecap: round;
+  transform-origin: 100px 100px;
+  transform-box: view-box;
+}
+.clock__hand--min {
+  stroke: var(--beige);
+  stroke-width: 4;
+  transform: rotate(calc(var(--p) * 270deg));
+}
+.clock__hand--sec {
+  stroke: var(--red);
+  stroke-width: 1.5;
+  transform: rotate(calc(var(--p) * 3240deg));
+}
+.clock__hub {
+  fill: var(--red);
+}
+.clock__readout {
+  position: absolute;
+  left: 50%;
+  top: calc(40% + min(23vh, 35vw) + 24px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.clock__digits {
+  font-family: var(--type);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+.clock__attempts {
+  display: flex;
+  gap: 6px;
+}
+.clock__attempts i {
+  width: 14px;
+  height: 14px;
+  background: var(--beige);
+  transform: rotate(45deg);
+  transition:
+    background 0.3s,
+    opacity 0.3s;
+}
+.clock__attempts[data-left='2'] i:nth-child(3),
+.clock__attempts[data-left='1'] i:nth-child(n + 2),
+.clock__attempts[data-left='0'] i {
+  background: transparent;
+  outline: 2px solid var(--red);
+  opacity: 0.7;
+}
+
+/* ---------- 7. Bỏ phiếu ---------- */
+
+.scene--vote .scene__pin {
+  background: radial-gradient(ellipse at 50% 50%, #1a2333, var(--ink) 75%);
+}
+.vote__stamps {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: clamp(8px, 2vw, 24px);
+}
+.vote__stamp {
+  --r: clamp(0, (var(--p) - var(--at)) / 0.05, 1);
+  padding: 6px 12px;
+  border: 3px solid var(--red);
+  border-radius: 4px;
+  color: var(--red);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(0.8rem, 1.4vw, 1.1rem);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  opacity: var(--r);
+  transform: rotate(var(--rot)) scale(calc(1.8 - var(--r) * 0.8));
+}
+.cta {
+  margin-top: 12px;
+  font: inherit;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 36px;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 rgb(239 230 210 / 0.5);
+  animation: pulse 2.4s ease-out infinite;
+}
+.cta:hover,
+.cta:focus-visible {
+  background: #fff;
+}
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 16px rgb(239 230 210 / 0);
+  }
+}
+.vote__auto {
+  margin: 8px 0 0;
+  font-family: var(--type);
+  color: var(--muted);
+}
+
+/* ---------- Giảm chuyển động: cảnh xếp tĩnh, trạng thái cuối ---------- */
+
+.landing--static .scene {
+  height: auto;
+}
+.landing--static .scene__pin {
+  position: relative;
+  height: 100vh;
+  min-height: 560px;
+}
+.landing--static .file__stage {
+  transform: translate(-50%, -50%);
+  --zoom: 0;
+}
+.landing--static .file__flash,
+.landing--static .hero__cue {
+  display: none;
+}
+.landing--static .hero__content {
+  opacity: 1;
+  transform: none;
+}
+.landing--static .hero__title span {
+  transform: none;
+}
+.landing--static .clue__table {
+  --rad: 150vmax;
+}
+.landing--static .clue__lens,
+.landing--static .reveal[style*='--out'] {
+  opacity: 1;
+}
+.landing--static .clue__lens {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__fog,
+  .hero__dust span,
+  .hero__cue span,
+  .cta {
+    animation: none;
+  }
+}
+
+/* Màn hình hẹp: chữ cảnh hồ sơ xuống dưới để không chồng lên tập hồ sơ. */
+@media (max-width: 720px) {
+  .file__stage {
+    left: 50%;
+    top: 35%;
+    width: min(380px, 72vw);
+  }
+  .scene__text--left {
+    left: 24px;
+    top: auto;
+    bottom: 8vh;
+    transform: none;
+  }
+  .talk__row {
+    gap: 12px;
+  }
+}
