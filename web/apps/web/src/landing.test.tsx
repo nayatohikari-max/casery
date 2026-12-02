@@ -28,6 +28,72 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+describe('trang chủ', () => {
+  it('có một H1 mới, mô tả CASERY và nút Đăng ký chơi thử dẫn tới form', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    const h1s = screen.getAllByRole('heading', { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]!.textContent).toBe('Sự thật nằm giữa các bạn');
+    expect(screen.getByText(/Game phá án 3D chơi cùng bạn bè ngay trên trình duyệt/)).toBeTruthy();
+    const hero = h1s[0]!.closest('section')!;
+    await user.click(within(hero).getByRole('link', { name: 'Đăng ký chơi thử' }));
+    expect(screen.getByRole('textbox', { name: 'Email nhận lịch' })).toBeTruthy();
+  });
+
+  it('đủ các phần chính, không còn chữ cũ và không có nút Xem giá', () => {
+    renderAt('/');
+    for (const name of [
+      'Phá án cùng nhau. Ngay trên trình duyệt.',
+      'Is My Girlfriend a Spy?',
+      'Hàng Châu',
+      'Chia. Nối. Ký.',
+      'Cần gì để chơi',
+      'Câu hỏi thường gặp',
+      'Hồ sơ đầu tiên đang chờ',
+    ])
+      expect(screen.getByRole('heading', { name, level: 2 })).toBeTruthy();
+    const text = document.body.textContent ?? '';
+    expect(text).not.toMatch(/hàng nhì vũ trụ|giữ chỗ/i);
+    expect(text).not.toMatch(/—/);
+    expect(screen.queryByRole('button', { name: 'Xem giá' })).toBeNull();
+    // Chưa có ảnh trong game nào khác chapter1, nên phần 5.8 bị ẩn.
+    expect(screen.queryByRole('heading', { name: 'Bên trong vụ án' })).toBeNull();
+  });
+
+  it('trailer chưa tải khi chưa bấm xem', () => {
+    renderAt('/');
+    const video = document.querySelector('#trailer video')!;
+    expect(video.getAttribute('preload')).toBe('none');
+  });
+
+  it('ảnh có bản WebP và bản dự phòng, ảnh dưới màn hình đầu tải lười', () => {
+    renderAt('/');
+    const pictures = document.querySelectorAll('main picture');
+    expect(pictures.length).toBeGreaterThanOrEqual(3);
+    pictures.forEach((picture, index) => {
+      expect(picture.querySelector('source[type="image/webp"]')?.getAttribute('srcset')).toMatch(
+        /\.webp \d+w, .+\.webp \d+w/,
+      );
+      const img = picture.querySelector('img')!;
+      expect(img.getAttribute('src')).toMatch(/\.(jpg|png)$/);
+      expect(img.getAttribute('loading')).toBe(index === 0 ? 'eager' : 'lazy');
+    });
+  });
+
+  it('footer chỉ hiện liên kết đã có địa chỉ', () => {
+    renderAt('/');
+    const footer = screen.getByRole('contentinfo');
+    const facebook = within(footer).getByRole('link', { name: /Facebook/ });
+    expect(facebook.getAttribute('href')).toBe(
+      'https://www.facebook.com/profile.php?id=61596795279713',
+    );
+    expect(facebook.getAttribute('target')).toBe('_blank');
+    expect(within(footer).queryByRole('link', { name: /TikTok|Instagram/ })).toBeNull();
+    expect(within(footer).getByText('CASERY · Dự án sinh viên UEH')).toBeTruthy();
+  });
+});
+
 describe('thanh menu', () => {
   it('có Vụ án, Sự kiện, Đăng nhập, Đăng ký và không còn Thi đấu', () => {
     renderAt('/');

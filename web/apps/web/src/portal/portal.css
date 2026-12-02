@@ -195,14 +195,6 @@
 .playtest-case p:not(.portal-kicker) {
   color: var(--portal-muted);
 }
-.landing-case {
-  display: grid;
-  align-items: center;
-  padding-block-start: calc(var(--portal-header) + 24px);
-}
-.landing-case .case-feature {
-  width: 100%;
-}
 .case-feature {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -235,9 +227,6 @@
   color: var(--portal-muted);
 }
 @media (max-width: 680px) {
-  .landing-case {
-    align-items: start;
-  }
   .case-feature {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
