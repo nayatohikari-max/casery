@@ -3,13 +3,13 @@ import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 
 import { LocaleContext, useTranslation, type Locale } from './i18n';
 import { Landing } from './landing/Landing';
 import { Competition, Events, Game, Playtest } from './portal/Pages';
+import { playtestPath } from './portal/routes';
 import { AccountForm } from './portal/AccountForm';
 import './portal/portal.css';
 
 const links = [
   { to: '/menu', label: 'nav.game' },
   { to: '/events', label: 'nav.events' },
-  { to: '/competition', label: 'nav.competition' },
   { to: '/login', label: 'nav.login' },
   { to: '/signup', label: 'nav.signup' },
 ] as const;
@@ -102,6 +102,9 @@ function PortalRoutes({
         </Link>
         <div className="portal-actions">
           <Navigation />
+          <Link className="portal-cta" to={playtestPath}>
+            {t('playtest.cta')}
+          </Link>
           <div className="language-switch" role="group" aria-label={t('nav.language')}>
             {(['vi', 'en'] as const).map((option) => (
               <button

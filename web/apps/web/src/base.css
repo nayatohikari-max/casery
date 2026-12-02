@@ -1,7 +1,7 @@
 @font-face {
-  font-family: 'Noto Serif';
-  src: url('/noto-serif.ttf') format('truetype');
-  font-weight: 100 900;
+  font-family: 'Anton';
+  src: url('/anton-regular.ttf') format('truetype');
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
@@ -19,13 +19,18 @@
 
 :root {
   --ink: #0b0f17;
+  --surface: #121826;
+  --surface-edge: #2a3242;
   --beige: #e8dcc4;
   --muted: #a99f8c;
   --paper: #efe6d2;
   --paper-ink: #1b2433;
+  /* Nền phần nhấn và nút chính. Chữ --paper trên nền này đạt 5.2:1. */
   --red: #b3262e;
+  /* Chữ và viền đỏ trên nền tối: đạt 5.2:1 trên --ink và 4.8:1 trên --surface. */
+  --red-bright: #e4525a;
   --blue: #7fa7c9;
-  --display: 'Noto Serif', Georgia, serif;
+  --display: 'Anton', 'Oswald', 'Arial Narrow', sans-serif;
   --type: 'Be Vietnam Pro', system-ui, sans-serif;
 
   font-family: var(--type);
@@ -42,6 +47,6 @@ body {
   background: var(--ink);
 }
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 3px solid var(--paper);
   outline-offset: 3px;
 }

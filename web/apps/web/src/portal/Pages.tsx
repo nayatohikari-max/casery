@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useTranslation, type MessageKey } from '../i18n';
-import { CasePrice } from './Commerce';
+import { playtestPath } from './routes';
 
 const poster = import.meta.env.BASE_URL + 'spy-poster.jpg';
 const events = ['christmas', 'summer', 'new-year'] as const;
@@ -38,10 +38,10 @@ export function CaseFeature({ heading: Heading }: { heading: 'h1' | 'h2' }) {
           {t('case.free')} · {t('case.players')}
         </p>
         <div className="case-actions">
-          <Link className="portal-primary" to={playtestLink('game')}>
+          <Link className="portal-primary" to={playtestPath}>
             {t('playtest.cta')}
           </Link>
-          <CasePrice />
+          {/* Nút Xem giá (CasePrice trong Commerce.tsx) tạm ẩn cho tới khi nhóm chốt giá ở PR1. */}
         </div>
       </div>
     </section>

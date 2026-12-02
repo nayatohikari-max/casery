@@ -1,11 +1,11 @@
 :root {
-  --portal-bg: #0d1119;
-  --portal-panel: #151b26;
-  --portal-edge: #343c49;
-  --portal-text: #f4ead8;
+  --portal-bg: var(--ink);
+  --portal-panel: var(--surface);
+  --portal-edge: var(--surface-edge);
+  --portal-text: var(--paper);
   --portal-muted: #c2bbaa;
-  --portal-gold: #e1bc76;
-  --portal-accent: #a92b3a;
+  --portal-gold: var(--red-bright);
+  --portal-accent: var(--red);
   --portal-header: 72px;
 }
 
@@ -112,11 +112,14 @@
 .portal-page h1,
 .portal-page h2 {
   margin: 0 0 14px;
-  line-height: 1.1;
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 .portal-page h1 {
-  font-size: clamp(2rem, 5vw, 4rem);
-  letter-spacing: -0.045em;
+  font-size: clamp(2.2rem, 5.5vw, 4.4rem);
 }
 .portal-page > h1 {
   margin-inline: auto;
@@ -140,7 +143,8 @@
 .portal-kicker {
   color: var(--portal-gold);
   font: 700 0.85rem var(--type);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 .portal-primary,
 .portal-secondary {
@@ -159,7 +163,7 @@
   cursor: pointer;
 }
 .portal-primary:hover {
-  background: #bc3647;
+  background: #c4313a;
 }
 .portal-secondary {
   background: #242c3a;
@@ -224,7 +228,7 @@
   line-height: 1.18;
 }
 .case-feature__title span {
-  color: #ff4266;
+  color: var(--red-bright);
 }
 .case-feature__description,
 .case-feature__availability {
@@ -517,4 +521,44 @@
 }
 .account-switch a {
   color: var(--portal-gold);
+}
+
+/* Nút Đăng ký chơi thử luôn hiện trên thanh menu, kể cả trên điện thoại. */
+.portal-bar .portal-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.93rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.portal-bar .portal-cta:hover {
+  background: #c4313a;
+}
+@media (max-width: 680px) {
+  .portal-bar {
+    padding-inline: 12px;
+  }
+  .portal-brand img {
+    width: 44px;
+    height: 44px;
+  }
+  .portal-actions {
+    gap: 6px;
+  }
+  .portal-bar .portal-cta {
+    padding-inline: 12px;
+    font-size: 0.84rem;
+  }
+  .language-switch {
+    gap: 0;
+  }
+  .language-switch button {
+    min-width: 34px;
+  }
 }
