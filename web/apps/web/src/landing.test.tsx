@@ -70,18 +70,18 @@ describe('trang chủ', () => {
   it('ảnh có bản WebP và bản dự phòng, ảnh dưới màn hình đầu tải lười', () => {
     renderAt('/');
     const pictures = document.querySelectorAll('main picture');
-    expect(pictures.length).toBeGreaterThanOrEqual(3);
-    pictures.forEach((picture, index) => {
+    expect(pictures.length).toBeGreaterThanOrEqual(2);
+    pictures.forEach((picture) => {
       expect(picture.querySelector('source[type="image/webp"]')?.getAttribute('srcset')).toMatch(
         /\.webp \d+w, .+\.webp \d+w/,
       );
       const img = picture.querySelector('img')!;
       expect(img.getAttribute('src')).toMatch(/\.(jpg|png)$/);
-      expect(img.getAttribute('loading')).toBe(index === 0 ? 'eager' : 'lazy');
+      expect(img.getAttribute('loading')).toBe('lazy');
     });
   });
 
-  it('footer chỉ hiện liên kết đã có địa chỉ', () => {
+  it('footer có liên kết mạng xã hội và ẩn liên kết chưa có địa chỉ', () => {
     renderAt('/');
     const footer = screen.getByRole('contentinfo');
     const facebook = within(footer).getByRole('link', { name: /Facebook/ });
@@ -89,20 +89,30 @@ describe('trang chủ', () => {
       'https://www.facebook.com/profile.php?id=61596795279713',
     );
     expect(facebook.getAttribute('target')).toBe('_blank');
-    expect(within(footer).queryByRole('link', { name: /TikTok|Instagram/ })).toBeNull();
+    for (const [name, href] of [
+      ['Instagram', 'https://www.instagram.com/casery.gg/'],
+      ['Threads', 'https://www.threads.com/@casery.gg'],
+      ['TikTok', 'https://www.tiktok.com/@casery.studio'],
+    ] as const)
+      expect(
+        within(footer)
+          .getByRole('link', { name: new RegExp(name) })
+          .getAttribute('href'),
+      ).toBe(href);
+    // Chính sách dữ liệu chưa có link nên chưa hiện.
+    expect(within(footer).queryByRole('link', { name: /Chính sách dữ liệu/ })).toBeNull();
     expect(within(footer).getByText('CASERY · Dự án sinh viên UEH')).toBeTruthy();
   });
 });
 
 describe('cảnh hero SVG', () => {
-  it('mặc định hiện ảnh tĩnh, thêm ?hero=svg thì hiện cảnh SVG trang trí', () => {
+  it('hiện cảnh SVG trang trí, đứng yên ở tư thế ngồi khi giảm chuyển động', () => {
     renderAt('/');
-    expect(document.querySelector('.lp-hero svg.hero-scene')).toBeNull();
-    cleanup();
-    renderAt('/?hero=svg');
-    const scene = document.querySelector('.lp-hero svg.hero-scene')!;
+    const scene = document.querySelector('.lp-hero .hero-scene')!;
+    expect(scene.querySelectorAll('svg').length).toBe(3);
     expect(scene.getAttribute('aria-hidden')).toBe('true');
-    expect(scene.closest('[aria-hidden="true"]')).toBeTruthy();
+    expect(scene.closest('.lp-hero__frame')!.getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector('.lp-hero img')).toBeNull();
   });
 });
 

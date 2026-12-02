@@ -154,13 +154,57 @@
   height: 100%;
 }
 .lp-hero__frame .hero-scene {
-  display: block;
+  position: relative;
   width: 100%;
   height: 100%;
+}
+.hero-scene__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Lớp nhân vật có lớp đồ họa riêng: cử động không làm vẽ lại nền. */
+.hero-scene__live {
+  will-change: transform;
+}
+.hero-scene .hero-detective {
+  pointer-events: auto;
 }
 .lp-hero__frame img {
   object-fit: cover;
   object-position: 50% 100%;
+}
+
+/* Cảnh hero: mắt chớp, giấy trên bảng đung đưa. Tắt khi giảm chuyển động. */
+.hero-scene .hero-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-blink 4.6s infinite;
+}
+.hero-scene .hero-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: hero-sway 3.4s ease-in-out infinite alternate;
+}
+@keyframes hero-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes hero-sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
 }
 
 /* 5.3 Trailer */
@@ -593,6 +637,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-scene .hero-eyes,
+  .hero-scene .hero-sway {
+    animation: none;
+  }
   .lp-btn {
     transition: none;
   }

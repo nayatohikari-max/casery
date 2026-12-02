@@ -1,4 +1,15 @@
-import { BODY, ROLL, SEATED, type ArmPose, type LegPose, type Pose } from './heroPose';
+import { memo, useRef, type CSSProperties, type ReactNode } from 'react';
+import {
+  facingScale,
+  fallenOpacity,
+  fallingStrip,
+  poseOf,
+  rollJolt,
+  stripOf,
+  type Strip,
+} from './heroMotion';
+import { BODY, ROLL, type ArmPose, type LegPose, type Pose } from './heroPose';
+import { useHeroMotion, usePrefersReducedMotion } from './useHeroMotion';
 
 /**
  * Cảnh hero vẽ lại bằng SVG theo mẫu hero-scene.png: thám tử ngồi trong
@@ -191,6 +202,9 @@ function Question({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
   );
 }
 
+/** Giấy trên bảng đung đưa nhẹ, mỗi tờ lệch nhịp một chút. */
+const swayDelay = (x: number): CSSProperties => ({ animationDelay: `${-((x * 7) % 36) / 10}s` });
+
 function Polaroid({
   x,
   y,
@@ -206,16 +220,18 @@ function Polaroid({
 }) {
   const pad = w * 0.1;
   return (
-    <g transform={`rotate(${rotate} ${x + w / 2} ${y + h / 2})`}>
-      <rect x={x} y={y} width={w} height={h} rx={3} fill={WHITE} {...outline} strokeWidth={5} />
-      <rect x={x + pad} y={y + pad} width={w - 2 * pad} height={w - 2 * pad} fill={INK} />
-      <Question x={x + w / 2} y={y + pad + (w - 2 * pad) / 2} size={w / 100} />
-      <path
-        d={`M${x + pad} ${y + h - pad * 1.4} h${w * 0.5}`}
-        stroke={INK}
-        strokeWidth={3}
-        strokeLinecap="round"
-      />
+    <g className="hero-sway" style={swayDelay(x)}>
+      <g transform={`rotate(${rotate} ${x + w / 2} ${y + h / 2})`}>
+        <rect x={x} y={y} width={w} height={h} rx={3} fill={WHITE} {...outline} strokeWidth={5} />
+        <rect x={x + pad} y={y + pad} width={w - 2 * pad} height={w - 2 * pad} fill={INK} />
+        <Question x={x + w / 2} y={y + pad + (w - 2 * pad) / 2} size={w / 100} />
+        <path
+          d={`M${x + pad} ${y + h - pad * 1.4} h${w * 0.5}`}
+          stroke={INK}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+      </g>
     </g>
   );
 }
@@ -247,19 +263,21 @@ function Note({
       ).join(' ')
     : `L${x} ${y + h}`;
   return (
-    <g transform={`rotate(${rotate} ${x + w / 2} ${y + h / 2})`}>
-      <path
-        d={`M${x} ${y} H${x + w} V${y + h} ${bottom} Z`}
-        fill={WHITE}
-        {...outline}
-        strokeWidth={5}
-      />
-      <Lines
-        x={x + w * 0.15}
-        y={y + h * 0.28}
-        widths={lines.map((f) => f * w * 0.7)}
-        gap={h * 0.16}
-      />
+    <g className="hero-sway" style={swayDelay(x)}>
+      <g transform={`rotate(${rotate} ${x + w / 2} ${y + h / 2})`}>
+        <path
+          d={`M${x} ${y} H${x + w} V${y + h} ${bottom} Z`}
+          fill={WHITE}
+          {...outline}
+          strokeWidth={5}
+        />
+        <Lines
+          x={x + w * 0.15}
+          y={y + h * 0.28}
+          widths={lines.map((f) => f * w * 0.7)}
+          gap={h * 0.16}
+        />
+      </g>
     </g>
   );
 }
@@ -390,10 +408,15 @@ function Evidence() {
   );
 }
 
-function ToiletPaper() {
+/**
+ * Cuộn giấy vệ sinh. spin là độ dài giấy đã kéo ra: các vạch trên thân cuộn
+ * chạy theo để thấy cuộn đang xoay. jolt là góc giật khi giấy đứt.
+ */
+function ToiletPaper({ spin, jolt, tail }: { spin: number; jolt: number; tail: boolean }) {
   const { x, y, r } = ROLL;
+  const seams = [0, 1, 2, 3].map((k) => spin / r + (k * Math.PI) / 2);
   return (
-    <g>
+    <g transform={`rotate(${jolt} ${x + 84} ${y})`}>
       <path d={`M${x + 50} ${y - 34} h34 v76 h-34`} fill="#6f6f6f" {...outline} strokeWidth={5} />
       <rect
         x={x + 76}
@@ -406,13 +429,45 @@ function ToiletPaper() {
         strokeWidth={5}
       />
       <rect x={x} y={y - r} width={58} height={2 * r} fill={WHITE} {...outline} strokeWidth={6} />
+      {seams.map((angle, k) =>
+        Math.cos(angle) > 0.15 ? (
+          <path
+            key={k}
+            d={`M${x + 6} ${y + r * Math.sin(angle)} h46`}
+            stroke={INK}
+            strokeOpacity={0.35 * Math.cos(angle)}
+            strokeWidth={3}
+          />
+        ) : null,
+      )}
       <ellipse cx={x} cy={y} rx={24} ry={r} fill={WHITE} {...outline} strokeWidth={6} />
       <ellipse cx={x} cy={y} rx={9} ry={17} fill={INK} />
+      {tail && (
+        <path
+          d={`M${x - 14} ${y + r - 8} V${y + r + 46} l8 -8 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -8 V${y + r - 2}`}
+          fill={WHITE}
+          {...outline}
+          strokeWidth={5}
+        />
+      )}
+    </g>
+  );
+}
+
+/** Dải giấy vệ sinh vẽ theo đường cong bậc hai, có vạch răng cưa giữa các tờ. */
+function TissueStrip({ strip, opacity }: { strip: Strip; opacity: number }) {
+  const { a, c, b } = strip;
+  const d = `M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}`;
+  return (
+    <g opacity={opacity} fill="none">
+      <path d={d} stroke={INK} strokeWidth={22} />
+      <path d={d} stroke={WHITE} strokeWidth={14} />
       <path
-        d={`M${x - 14} ${y + r - 8} V${y + r + 46} l8 -8 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -8 V${y + r - 2}`}
-        fill={WHITE}
-        {...outline}
-        strokeWidth={5}
+        d={d}
+        stroke="#b9b9b9"
+        strokeWidth={14}
+        strokeDasharray="2 34"
+        strokeDashoffset={-(strip.length % 36)}
       />
     </g>
   );
@@ -554,9 +609,9 @@ function Capsule({
   );
 }
 
-function Shoe({ side }: { side: 1 | -1 }) {
+function Shoe({ toe }: { toe: number }) {
   return (
-    <g transform={`scale(${side} 1)`}>
+    <g transform={`scale(${toe} 1)`}>
       <path
         d="M24 30 Q40 30 36 10 Q30 -8 4 -10 L-20 -10 Q-34 4 -28 30 Z"
         fill={INK}
@@ -585,7 +640,7 @@ function Leg({ pose, side }: { pose: LegPose; side: 1 | -1 }) {
       <g transform={`translate(0 ${thigh}) rotate(${pose.shin})`}>
         <Capsule length={BODY.shinLength} width={44} fill={INK} stroke="#f2f2f2" strokeWidth={3} />
         <g transform={`translate(0 ${BODY.shinLength}) rotate(${pose.foot})`}>
-          <Shoe side={side === 1 ? -1 : 1} />
+          <Shoe toe={pose.toe} />
         </g>
       </g>
     </g>
@@ -721,7 +776,7 @@ function Torso({ pose }: { pose: Pose }) {
 export function Detective({ pose }: { pose: Pose }) {
   return (
     <g
-      transform={`translate(${pose.x} ${pose.y}) scale(${pose.facing * BODY.scale} ${BODY.scale})`}
+      transform={`translate(${pose.x} ${pose.y}) scale(${facingScale(pose.facing) * BODY.scale} ${BODY.scale})`}
     >
       <Leg pose={pose.legL} side={-1} />
       <Leg pose={pose.legR} side={1} />
@@ -730,24 +785,76 @@ export function Detective({ pose }: { pose: Pose }) {
   );
 }
 
-export function HeroScene({ pose = SEATED }: { pose?: Pose }) {
+/** Phần cảnh đứng yên: không vẽ lại khi nhân vật cử động. */
+const SceneBack = memo(function SceneBack() {
   return (
-    <svg
-      className="hero-scene"
-      viewBox="0 0 1200 900"
-      aria-hidden="true"
-      focusable="false"
-      preserveAspectRatio="xMidYMid slice"
-    >
+    <>
       <Room />
       <Lamp />
       <Evidence />
       <TrashCan />
-      <ToiletPaper />
       <ToiletBack />
       <ToiletBowl />
-      <Detective pose={pose} />
-      <FloorSheets />
+    </>
+  );
+});
+const SceneFront = memo(FloorSheets);
+
+/**
+ * Cảnh hero có tương tác. Bật giảm chuyển động thì đứng yên ở tư thế ngồi.
+ * Toàn bộ là trang trí (aria-hidden) và không chặn thao tác với chữ, nút.
+ */
+/** Một lớp SVG phủ kín khung, cùng hệ tọa độ 1200x900. */
+function Layer({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 1200 900"
+      focusable="false"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      {children}
     </svg>
+  );
+}
+
+/**
+ * Cảnh hero có tương tác. Bật giảm chuyển động thì đứng yên ở tư thế ngồi.
+ * Toàn bộ là trang trí (aria-hidden) và không chặn thao tác với chữ, nút.
+ * Chia ba lớp chồng nhau để khi nhân vật cử động, trình duyệt chỉ vẽ lại lớp giữa.
+ */
+export function HeroScene() {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const reduced = usePrefersReducedMotion();
+  const { state, onDetectivePointerDown } = useHeroMotion(hostRef, !reduced);
+  const pose = poseOf(state);
+  const strip = stripOf(state);
+  const { tissue } = state;
+  return (
+    <div ref={hostRef} className="hero-scene" aria-hidden="true">
+      <Layer className="hero-scene__layer">
+        <SceneBack />
+      </Layer>
+      <Layer className="hero-scene__layer hero-scene__live">
+        <ToiletPaper
+          spin={strip?.length ?? 0}
+          jolt={rollJolt(tissue.sinceBreak)}
+          tail={!strip || tissue.opacity < 1}
+        />
+        {tissue.fallen && (
+          <TissueStrip
+            strip={fallingStrip(tissue.fallen.strip, tissue.fallen.t)}
+            opacity={fallenOpacity(tissue.fallen.t)}
+          />
+        )}
+        {strip && <TissueStrip strip={strip} opacity={tissue.opacity} />}
+        <g className="hero-detective" onPointerDown={onDetectivePointerDown}>
+          <Detective pose={pose} />
+        </g>
+      </Layer>
+      <Layer className="hero-scene__layer">
+        <SceneFront />
+      </Layer>
+    </div>
   );
 }

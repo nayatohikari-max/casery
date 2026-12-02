@@ -11,7 +11,6 @@ export type LandingImage = {
 };
 
 export const images = {
-  hero: { name: 'hero-scene', fallback: 'png', width: 1254, height: 1254, small: 800 },
   cover: { name: 'fb-cover', fallback: 'jpg', width: 1672, height: 941, small: 1280 },
   chapter1: { name: 'chapter1', fallback: 'jpg', width: 2048, height: 1143, small: 1280 },
 } satisfies Record<string, LandingImage>;
@@ -72,10 +71,9 @@ export const footerColumns: { title: MessageKey; links: FooterLink[] }[] = [
     title: 'footer.follow',
     links: [
       { label: 'footer.facebook', href: 'https://www.facebook.com/profile.php?id=61596795279713' },
-      // TODO(Phúc): điền link TikTok.
-      { label: 'footer.tiktok', href: '' },
-      // TODO(Phúc): điền link Instagram.
-      { label: 'footer.instagram', href: '' },
+      { label: 'footer.instagram', href: 'https://www.instagram.com/casery.gg/' },
+      { label: 'footer.threads', href: 'https://www.threads.com/@casery.gg' },
+      { label: 'footer.tiktok', href: 'https://www.tiktok.com/@casery.studio' },
     ],
   },
   {

@@ -12,6 +12,8 @@ export type LegPose = {
   shin: number;
   /** Góc bàn chân quanh cổ chân, so với cẳng chân. */
   foot: number;
+  /** Hướng mũi giày theo trục x của nhân vật: 1 là về phía trước, -1 là ngược lại. */
+  toe: number;
 };
 
 export type ArmPose = {
@@ -25,8 +27,8 @@ export type Pose = {
   /** Vị trí hông trong khung 1200x900. */
   x: number;
   y: number;
-  /** 1: quay sang phải, -1: quay sang trái. */
-  facing: 1 | -1;
+  /** 1: quay sang phải, -1: quay sang trái. Giá trị ở giữa dùng khi đang quay người. */
+  facing: number;
   /** Độ nghiêng thân quanh hông. */
   lean: number;
   head: number;
@@ -56,6 +58,8 @@ export const BODY = {
   shinLength: 105,
   /** Từ cổ chân xuống đế giày. */
   footHeight: 28,
+  /** Gót giày so với cổ chân, khi mũi giày hướng về phía trước. */
+  heel: { x: -24, y: 22 },
   shoulder: { x: 74, y: -128 },
   upperArmLength: 126,
   forearmLength: 128,
@@ -77,12 +81,19 @@ export const SEATED: Pose = {
   facing: 1,
   lean: 0,
   head: -3,
-  legL: { thigh: SEATED_THIGH.angle, thighScale: SEATED_THIGH.scale, shin: SEATED_SHIN, foot: 5 },
+  legL: {
+    thigh: SEATED_THIGH.angle,
+    thighScale: SEATED_THIGH.scale,
+    shin: SEATED_SHIN,
+    foot: 5,
+    toe: 1,
+  },
   legR: {
     thigh: -SEATED_THIGH.angle,
     thighScale: SEATED_THIGH.scale,
     shin: -SEATED_SHIN,
     foot: -5,
+    toe: -1,
   },
   armL: { upper: -6, fore: -149 },
   armR: { upper: 6, fore: 149 },
