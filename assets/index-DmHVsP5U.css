@@ -1,0 +1,654 @@
+.landing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: calc(var(--portal-header) + 24px) 20px 24px;
+  overflow: hidden;
+  color: var(--beige);
+  background: radial-gradient(ellipse at 50% 60%, #1c2638 0%, var(--ink) 70%);
+}
+
+.hero__fog {
+  position: absolute;
+  width: 80vw;
+  height: 40vh;
+  border-radius: 50%;
+  background: rgb(127 167 201 / 0.08);
+  filter: blur(60px);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.hero__fog--a {
+  left: -10vw;
+  top: 15vh;
+}
+.hero__fog--b {
+  right: -15vw;
+  bottom: 5vh;
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+@keyframes drift {
+  to {
+    transform: translateX(12vw);
+  }
+}
+.hero__dust span {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(232 220 196 / 0.45);
+  animation: rise calc(var(--d) * 1s) linear infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+@keyframes rise {
+  to {
+    transform: translate(3vw, -105vh);
+    opacity: 0;
+  }
+}
+.hero__content {
+  z-index: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.hero__kicker {
+  margin: 0 0 12px;
+  font-family: var(--type);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.hero__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.7rem, 14vw, 12rem);
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  color: var(--paper);
+}
+.hero__tagline {
+  margin: 20px auto 0;
+  max-width: 42ch;
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  color: var(--beige);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__fog,
+  .hero__dust span {
+    animation: none;
+  }
+}
+:root {
+  --portal-bg: #0d1119;
+  --portal-panel: #151b26;
+  --portal-edge: #343c49;
+  --portal-text: #f4ead8;
+  --portal-muted: #c2bbaa;
+  --portal-gold: #e1bc76;
+  --portal-accent: #a92b3a;
+  --portal-header: 72px;
+}
+
+.portal-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--portal-header);
+  padding-inline: clamp(16px, 4vw, 64px);
+  border-bottom: 1px solid #efe6d224;
+  background: #0b0f17e8;
+  backdrop-filter: blur(14px);
+}
+.portal-brand,
+.portal-bar nav a {
+  color: var(--portal-text);
+  text-decoration: none;
+}
+.portal-brand {
+  display: inline-flex;
+  align-items: center;
+}
+.portal-brand img {
+  border-radius: 8px;
+  object-fit: cover;
+}
+.portal-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.portal-bar nav a,
+.portal-mobile summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.93rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.portal-bar nav a:hover,
+.portal-bar nav a[aria-current='page'] {
+  background: #252d3b;
+}
+.portal-bar nav .portal-signup {
+  color: var(--portal-gold);
+  border-color: #e1bc7670;
+  margin-inline-start: 10px;
+}
+.coin-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--portal-gold);
+  font: 700 0.75rem var(--type);
+  vertical-align: middle;
+}
+.portal-mobile {
+  display: none;
+  position: relative;
+}
+.portal-mobile summary {
+  list-style: none;
+  cursor: pointer;
+  border-color: var(--portal-edge);
+}
+.portal-mobile summary::-webkit-details-marker {
+  display: none;
+}
+.portal-mobile nav {
+  position: absolute;
+  inset: calc(100% + 10px) 0 auto auto;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--portal-panel);
+  border: 1px solid var(--portal-edge);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px #0009;
+}
+.portal-mobile nav .portal-signup {
+  margin: 4px 0 0;
+}
+.portal-page {
+  min-height: 100svh;
+  padding: calc(var(--portal-header) + clamp(24px, 5vw, 66px)) clamp(16px, 5vw, 72px) 48px;
+  color: var(--portal-text);
+  background: radial-gradient(ellipse at 68% 0%, #202937, var(--portal-bg) 55%);
+}
+.portal-page > * {
+  max-width: 1140px;
+  margin-inline: auto;
+}
+.portal-page h1,
+.portal-page h2 {
+  margin: 0 0 14px;
+  line-height: 1.1;
+}
+.portal-page h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  letter-spacing: -0.045em;
+}
+.portal-page > h1 {
+  margin-inline: auto;
+}
+.portal-page h2 {
+  font-size: clamp(1.35rem, 3vw, 2.15rem);
+}
+.portal-page p {
+  margin-block: 0 16px;
+}
+.portal-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.portal-panel {
+  background: var(--portal-panel);
+  border: 1px solid var(--portal-edge);
+  border-radius: 14px;
+}
+.portal-kicker {
+  color: var(--portal-gold);
+  font: 700 0.85rem var(--type);
+  letter-spacing: 0.12em;
+}
+.portal-primary,
+.portal-secondary {
+  display: inline-grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--portal-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.portal-primary:hover {
+  background: #bc3647;
+}
+.portal-secondary {
+  background: #242c3a;
+  border-color: var(--portal-edge);
+}
+.portal-secondary:hover {
+  background: #303949;
+}
+
+.game-card {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--portal-edge);
+  border-radius: 16px;
+  background: #151b26;
+}
+.game-card img {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+.game-case,
+.playtest-case > div {
+  padding: clamp(20px, 4vw, 42px);
+}
+.game-case p:not(.portal-kicker),
+.playtest-case p:not(.portal-kicker) {
+  color: var(--portal-muted);
+}
+.landing-case {
+  display: grid;
+  align-items: center;
+  padding-block-start: calc(var(--portal-header) + 24px);
+}
+.landing-case .case-feature {
+  width: 100%;
+}
+.case-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+}
+.case-feature video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--portal-bg);
+  border: 1px solid var(--portal-edge);
+  border-radius: 12px;
+}
+.case-feature video:fullscreen {
+  border: 0;
+  border-radius: 0;
+}
+.case-feature .case-feature__title {
+  font-size: clamp(1.9rem, 4vw, 3.4rem);
+  line-height: 1.18;
+}
+.case-feature__title span {
+  color: #ff4266;
+}
+.case-feature__description,
+.case-feature__availability {
+  color: var(--portal-muted);
+}
+@media (max-width: 680px) {
+  .landing-case {
+    align-items: start;
+  }
+  .case-feature {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.portal-actions,
+.language-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.portal-actions {
+  gap: 12px;
+}
+.language-switch button {
+  min-width: 39px;
+  min-height: 44px;
+  padding: 0 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--portal-muted);
+  font: 700 0.85rem var(--type);
+  cursor: pointer;
+}
+.language-switch button[aria-pressed='true'] {
+  border-color: var(--portal-edge);
+  color: var(--portal-text);
+}
+.playtest-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.playtest-case {
+  overflow: hidden;
+}
+.playtest-case h1 {
+  font-size: clamp(1.75rem, 3.5vw, 3.2rem);
+}
+.playtest-form {
+  padding: clamp(20px, 4vw, 38px);
+}
+.portal-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.portal-field input {
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  background: #0e131c;
+  border: 1px solid #555e6a;
+  border-radius: 8px;
+  color: var(--portal-text);
+  font: inherit;
+}
+.portal-page fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 16px;
+}
+.portal-page legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+.portal-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.portal-choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #555e6a;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.portal-choices label:has(:checked) {
+  border-color: var(--portal-gold);
+  background: #e1bc7610;
+}
+.portal-page input:is([type='radio'], [type='checkbox']) {
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--portal-gold);
+}
+.portal-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.portal-consent input {
+  margin-top: 5px !important;
+}
+.playtest-form form button {
+  width: 100%;
+}
+.portal-page small {
+  color: var(--portal-muted);
+}
+.playtest-form form > small {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+}
+@media (max-width: 680px) {
+  :root {
+    --portal-header: 64px;
+  }
+  .portal-nav {
+    display: none;
+  }
+  .portal-mobile {
+    display: block;
+  }
+  .game-card,
+  .playtest-layout {
+    grid-template-columns: 1fr;
+  }
+  .game-card img {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.portal-actions {
+  min-width: 0;
+}
+.portal-nav {
+  gap: 3px;
+}
+.portal-bar nav a {
+  padding-inline: clamp(7px, 1vw, 15px);
+}
+.event-stack,
+.competition-layout {
+  display: grid;
+  gap: 18px;
+}
+.event-feature {
+  grid-template-columns: 58% minmax(0, 1fr);
+}
+.event-feature img {
+  width: 100%;
+  object-fit: contain;
+}
+.competition-panel {
+  padding: clamp(16px, 4vw, 32px);
+}
+.competition-steps {
+  padding-inline-start: 1.5rem;
+}
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.podium div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 8px;
+  text-align: center;
+  background: var(--portal-bg);
+  border: 1px solid var(--portal-edge);
+  border-radius: 8px;
+}
+.podium strong,
+.price-result {
+  color: var(--portal-gold);
+}
+.portal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+.portal-table :is(th, td) {
+  text-align: start;
+  padding: 8px 5px;
+  border-bottom: 1px solid var(--portal-edge);
+}
+.portal-table label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.portal-field :is(select, textarea) {
+  min-width: 0;
+  padding: 9px;
+  background: var(--portal-bg);
+  color: var(--portal-text);
+  border: 1px solid var(--portal-edge);
+  border-radius: 8px;
+  font: inherit;
+}
+.comment-list {
+  padding-inline-start: 1.25rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.portal-primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.coin-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.coin-amount .coin-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 0.65rem;
+}
+.portal-modal {
+  width: min(640px, calc(100% - 26px));
+  max-height: 86dvh;
+  padding: 20px;
+  overflow: auto;
+  color: var(--portal-text);
+}
+.portal-modal::backdrop {
+  background: #050811c9;
+}
+.modal-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.modal-heading h2 {
+  margin: 0;
+}
+.modal-heading button {
+  min-width: 44px;
+  padding: 6px;
+}
+@media (max-width: 860px) {
+  .portal-nav {
+    display: none;
+  }
+  .portal-mobile {
+    display: block;
+  }
+}
+@media (max-width: 680px) {
+  .event-feature {
+    grid-template-columns: 1fr;
+  }
+  .portal-table {
+    font-size: 0.86rem;
+  }
+}
+
+.playtest-share {
+  margin-block-start: 16px;
+}
+
+.account-panel {
+  max-width: 460px;
+  padding: clamp(20px, 5vw, 36px);
+}
+.account-switch {
+  margin-block-start: 16px;
+}
+.account-switch a {
+  color: var(--portal-gold);
+}
+@font-face {
+  font-family: 'Noto Serif';
+  src: url('../noto-serif.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('../be-vietnam-pro-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('../be-vietnam-pro-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --ink: #0b0f17;
+  --beige: #e8dcc4;
+  --muted: #a99f8c;
+  --paper: #efe6d2;
+  --paper-ink: #1b2433;
+  --red: #b3262e;
+  --blue: #7fa7c9;
+  --display: 'Noto Serif', Georgia, serif;
+  --type: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  font-family: var(--type);
+  line-height: 1.5;
+  color: var(--beige);
+  background: var(--ink);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--ink);
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}

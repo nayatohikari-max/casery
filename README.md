@@ -1,12 +1,12 @@
 # CASERY
 
-Giao diện thử nghiệm cho cổng game CASERY. Trang chủ dùng lại bảy cảnh cuộn của bản demo React, với menu Game, Sự kiện, Thi đấu và Nạp coin.
+Giao diện thử nghiệm cho cổng game CASERY, với menu Game, Sự kiện, Thi đấu, Đăng nhập và Đăng ký.
 
 ## Xem thử
 
 Mở `index.html` ở thư mục gốc bằng trình duyệt. Cùng bộ tệp này có thể chạy trên GitHub Pages ở đường dẫn `/casery/`.
 
-Trang playtest cho phép thử form và sao chép link mời mẫu. Để xem mức giá B, mở `index.html#/choi-thu?v=b`. Form, số dư và gói nạp phục vụ duyệt giao diện. Email không được lưu và chưa có giao dịch thật.
+Trang playtest cho phép thử form và sao chép link mời mẫu. Các form playtest, đăng nhập và đăng ký là bản xem thử. Thông tin nhập vào không được gửi hoặc lưu.
 
 ## Phát triển
 

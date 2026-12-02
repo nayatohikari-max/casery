@@ -57,7 +57,7 @@
 .portal-bar nav a[aria-current='page'] {
   background: #252d3b;
 }
-.portal-bar nav .portal-coin {
+.portal-bar nav .portal-signup {
   color: var(--portal-gold);
   border-color: #e1bc7670;
   margin-inline-start: 10px;
@@ -96,18 +96,9 @@
   border-radius: 10px;
   box-shadow: 0 14px 36px #0009;
 }
-.portal-mobile nav .portal-coin {
+.portal-mobile nav .portal-signup {
   margin: 4px 0 0;
 }
-.landing .landing__bar {
-  top: var(--portal-header);
-  justify-content: flex-end;
-  padding-inline: clamp(16px, 4vw, 64px);
-}
-.landing .landing__progress {
-  z-index: 31;
-}
-
 .portal-page {
   min-height: 100svh;
   padding: calc(var(--portal-header) + clamp(24px, 5vw, 66px)) clamp(16px, 5vw, 72px) 48px;
@@ -192,9 +183,6 @@
   aspect-ratio: 16 / 9;
   object-fit: contain;
 }
-.game-case h1 {
-  font-size: clamp(2rem, 4vw, 3.25rem);
-}
 .game-case,
 .playtest-case > div {
   padding: clamp(20px, 4vw, 42px);
@@ -203,11 +191,21 @@
 .playtest-case p:not(.portal-kicker) {
   color: var(--portal-muted);
 }
-.game-trailer {
-  width: min(100%, 720px, 125svh);
-  margin-block-start: 28px;
+.landing-case {
+  display: grid;
+  align-items: center;
+  padding-block-start: calc(var(--portal-header) + 24px);
 }
-.game-trailer video {
+.landing-case .case-feature {
+  width: 100%;
+}
+.case-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+}
+.case-feature video {
   display: block;
   width: 100%;
   height: auto;
@@ -217,10 +215,31 @@
   border: 1px solid var(--portal-edge);
   border-radius: 12px;
 }
-.game-trailer video:fullscreen {
+.case-feature video:fullscreen {
   border: 0;
   border-radius: 0;
 }
+.case-feature .case-feature__title {
+  font-size: clamp(1.9rem, 4vw, 3.4rem);
+  line-height: 1.18;
+}
+.case-feature__title span {
+  color: #ff4266;
+}
+.case-feature__description,
+.case-feature__availability {
+  color: var(--portal-muted);
+}
+@media (max-width: 680px) {
+  .landing-case {
+    align-items: start;
+  }
+  .case-feature {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
 .portal-actions,
 .language-switch {
   display: flex;
@@ -349,8 +368,7 @@
   }
 }
 
-.case-actions,
-.shop-filters {
+.case-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -376,8 +394,7 @@
   width: 100%;
   object-fit: contain;
 }
-.competition-panel,
-.wallet-commerce {
+.competition-panel {
   padding: clamp(16px, 4vw, 32px);
 }
 .competition-steps {
@@ -398,8 +415,7 @@
   border-radius: 8px;
 }
 .podium strong,
-.price-result,
-.owned-label {
+.price-result {
   color: var(--portal-gold);
 }
 .portal-table {
@@ -435,50 +451,6 @@
 .portal-primary:disabled {
   opacity: 0.55;
   cursor: default;
-}
-.shop-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-  margin-block-start: 16px;
-}
-.shop-product {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  padding: 10px;
-  text-align: start;
-  color: var(--portal-text);
-  font: inherit;
-  cursor: pointer;
-}
-.shop-product:hover,
-.shop-filters button[aria-pressed='true'] {
-  border-color: var(--portal-gold);
-}
-.shop-art {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-width: 0;
-  aspect-ratio: 1;
-  background: #202630;
-  border-radius: 8px;
-  overflow: hidden;
-}
-.portal-page .shop-art img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-}
-.shop-detail {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
 }
 .coin-amount {
   display: inline-flex;
@@ -522,24 +494,10 @@
   .portal-mobile {
     display: block;
   }
-  .shop-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 @media (max-width: 680px) {
   .event-feature {
     grid-template-columns: 1fr;
-  }
-  .shop-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-  }
-  .shop-detail {
-    grid-template-columns: 1fr;
-  }
-  .shop-detail .shop-art {
-    max-width: 210px;
-    margin-inline: auto;
   }
   .portal-table {
     font-size: 0.86rem;
@@ -548,4 +506,15 @@
 
 .playtest-share {
   margin-block-start: 16px;
+}
+
+.account-panel {
+  max-width: 460px;
+  padding: clamp(20px, 5vw, 36px);
+}
+.account-switch {
+  margin-block-start: 16px;
+}
+.account-switch a {
+  color: var(--portal-gold);
 }

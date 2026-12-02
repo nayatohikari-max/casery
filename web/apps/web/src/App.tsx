@@ -3,16 +3,15 @@ import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 
 import { LocaleContext, useTranslation, type Locale } from './i18n';
 import { Landing } from './landing/Landing';
 import { Competition, Events, Game, Playtest } from './portal/Pages';
-import { Shop, Wallet } from './portal/Commerce';
-import { DemoWallet, items } from './portal/economy';
+import { AccountForm } from './portal/AccountForm';
 import './portal/portal.css';
 
 const links = [
   { to: '/menu', label: 'nav.game' },
   { to: '/events', label: 'nav.events' },
   { to: '/competition', label: 'nav.competition' },
-  { to: '/shop', label: 'nav.shop' },
-  { to: '/coin', label: 'nav.coin' },
+  { to: '/login', label: 'nav.login' },
+  { to: '/signup', label: 'nav.signup' },
 ] as const;
 
 function Navigation({ mobile = false }: { mobile?: boolean }) {
@@ -25,12 +24,7 @@ function Navigation({ mobile = false }: { mobile?: boolean }) {
   }, [location]);
 
   const items = links.map(({ to, label }) => (
-    <NavLink key={to} className={to === '/coin' ? 'portal-coin' : undefined} to={to}>
-      {to === '/coin' && (
-        <span className="coin-icon" aria-hidden="true">
-          C
-        </span>
-      )}
+    <NavLink key={to} className={to === '/signup' ? 'portal-signup' : undefined} to={to}>
       {t(label)}
     </NavLink>
   ));
@@ -70,16 +64,6 @@ function initialLocale(): Locale {
 
 export function AppRoutes() {
   const [locale, setLocale] = useState(initialLocale);
-  const [wallet, setWallet] = useState({ balance: 0, owned: [] as string[] });
-  const credit = (coins: number) =>
-    setWallet((current) => ({ ...current, balance: current.balance + coins }));
-  const buy = (id: string) =>
-    setWallet((current) => {
-      const item = items.find((product) => product.id === id);
-      if (!item || current.owned.includes(id) || current.balance < item.coins) return current;
-      return { balance: current.balance - item.coins, owned: [...current.owned, id] };
-    });
-
   useEffect(() => {
     document.documentElement.lang = locale;
     try {
@@ -91,9 +75,7 @@ export function AppRoutes() {
 
   return (
     <LocaleContext.Provider value={locale}>
-      <DemoWallet.Provider value={{ ...wallet, credit, buy }}>
-        <PortalRoutes locale={locale} onLocaleChange={setLocale} />
-      </DemoWallet.Provider>
+      <PortalRoutes locale={locale} onLocaleChange={setLocale} />
     </LocaleContext.Provider>
   );
 }
@@ -145,8 +127,8 @@ function PortalRoutes({
         <Route path="/choi-thu" element={<Playtest />} />
         <Route path="/events" element={<Events />} />
         <Route path="/competition" element={<Competition />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/coin" element={<Wallet />} />
+        <Route path="/login" element={<AccountForm key="login" />} />
+        <Route path="/signup" element={<AccountForm key="signup" signup />} />
         <Route path="*" element={<Navigate to="/landing" replace />} />
       </Routes>
     </>

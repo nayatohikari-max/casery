@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useTranslation, type MessageKey } from '../i18n';
 import { CasePrice } from './Commerce';
@@ -17,38 +17,41 @@ const contextLabels: Record<Context, MessageKey> = {
 const eventPoster = (event: (typeof events)[number]) =>
   import.meta.env.BASE_URL + 'assets/events/' + event + '.jpg';
 
-export function Game() {
+export function CaseFeature({ heading: Heading }: { heading: 'h1' | 'h2' }) {
   const t = useTranslation();
+  const headingId = useId();
+  const title = t('case.title').split(' ');
+  const accent = title.pop();
+
   return (
-    <main className="portal-page game-page">
-      <article className="game-card">
-        <img src={poster} alt={t('case.title')} width="1500" height="844" />
-        <div className="game-case">
-          <p className="portal-kicker">{t('case.number')}</p>
-          <h1>{t('case.title')}</h1>
-          <p>
-            {t('case.free')} · {t('case.players')}
-          </p>
-          <div className="case-actions">
-            <Link className="portal-primary" to={playtestLink('game')}>
-              {t('playtest.cta')}
-            </Link>
-            <CasePrice />
-          </div>
+    <section className="case-feature" aria-labelledby={headingId}>
+      <video controls playsInline preload="metadata" poster={poster} aria-label={t('case.trailer')}>
+        <source src={import.meta.env.BASE_URL + 'media/spy-trailer.mp4'} type="video/mp4" />
+      </video>
+      <div className="case-feature__summary">
+        <p className="portal-kicker">{t('case.number')}</p>
+        <Heading id={headingId} className="case-feature__title">
+          {title.join(' ')} <span>{accent}</span>
+        </Heading>
+        <p className="case-feature__description">{t('case.description')}</p>
+        <p className="case-feature__availability">
+          {t('case.free')} · {t('case.players')}
+        </p>
+        <div className="case-actions">
+          <Link className="portal-primary" to={playtestLink('game')}>
+            {t('playtest.cta')}
+          </Link>
+          <CasePrice />
         </div>
-      </article>
-      <section className="game-trailer" aria-labelledby="trailer-title">
-        <h2 id="trailer-title">{t('case.trailer')}</h2>
-        <video
-          controls
-          playsInline
-          preload="metadata"
-          poster={poster}
-          aria-labelledby="trailer-title"
-        >
-          <source src={import.meta.env.BASE_URL + 'media/spy-trailer.mp4'} type="video/mp4" />
-        </video>
-      </section>
+      </div>
+    </section>
+  );
+}
+
+export function Game() {
+  return (
+    <main className="portal-page">
+      <CaseFeature heading="h1" />
     </main>
   );
 }
