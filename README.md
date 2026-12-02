@@ -21,4 +21,4 @@ pnpm test
 pnpm build
 ```
 
-Vite tạo bản tĩnh tại `web/apps/web/dist/`. Khi muốn cập nhật bản trên GitHub Pages, chép nội dung thư mục đó ra thư mục gốc trước khi triển khai. Các tệp V4/V5 cũ là bản lưu tham khảo.
+Vite tạo bản tĩnh tại `web/apps/web/dist/`. Khi muốn cập nhật bản trên GitHub Pages, chép nội dung thư mục đó ra thư mục gốc, xóa bundle `assets/index-*.js` và `assets/index-*.css` cũ, rồi trong `index.html` ở thư mục gốc đổi `<script type="module" crossorigin src=...>` thành `<script defer src=...>` và bỏ `crossorigin` ở thẻ CSS để trang mở trực tiếp được bằng file.
