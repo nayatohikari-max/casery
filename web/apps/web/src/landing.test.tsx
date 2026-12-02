@@ -94,6 +94,18 @@ describe('trang chủ', () => {
   });
 });
 
+describe('cảnh hero SVG', () => {
+  it('mặc định hiện ảnh tĩnh, thêm ?hero=svg thì hiện cảnh SVG trang trí', () => {
+    renderAt('/');
+    expect(document.querySelector('.lp-hero svg.hero-scene')).toBeNull();
+    cleanup();
+    renderAt('/?hero=svg');
+    const scene = document.querySelector('.lp-hero svg.hero-scene')!;
+    expect(scene.getAttribute('aria-hidden')).toBe('true');
+    expect(scene.closest('[aria-hidden="true"]')).toBeTruthy();
+  });
+});
+
 describe('thanh menu', () => {
   it('có Vụ án, Sự kiện, Đăng nhập, Đăng ký và không còn Thi đấu', () => {
     renderAt('/');

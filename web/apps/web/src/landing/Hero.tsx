@@ -1,7 +1,8 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useTranslation } from '../i18n';
 import { playtestPath } from '../portal/routes';
 import { images } from './data';
+import { HeroScene } from './HeroScene';
 import { Picture } from './Picture';
 
 function scrollToTrailer() {
@@ -14,6 +15,8 @@ function scrollToTrailer() {
 
 export function Hero() {
   const t = useTranslation();
+  // Xem trước cảnh SVG để duyệt: #/?hero=svg. Bỏ cờ này khi Phúc đã duyệt hình dáng.
+  const preview = new URLSearchParams(useLocation().search).get('hero') === 'svg';
   return (
     <section className="lp-hero" aria-labelledby="lp-hero-title">
       <div className="lp-hero__inner">
@@ -33,14 +36,18 @@ export function Hero() {
           </div>
         </div>
         <div className="lp-frame lp-hero__frame" aria-hidden="true">
-          {/* Ảnh tĩnh dùng tạm trong lúc chờ duyệt cảnh SVG (mục 5.2). */}
-          <Picture
-            image={images.hero}
-            alt=""
-            sizes="(min-width: 761px) 54vw, 100vw"
-            className="lp-hero__picture"
-            priority
-          />
+          {preview ? (
+            <HeroScene />
+          ) : (
+            /* Ảnh tĩnh dùng tạm trong lúc chờ duyệt cảnh SVG (mục 5.2). */
+            <Picture
+              image={images.hero}
+              alt=""
+              sizes="(min-width: 761px) 54vw, 100vw"
+              className="lp-hero__picture"
+              priority
+            />
+          )}
         </div>
       </div>
     </section>

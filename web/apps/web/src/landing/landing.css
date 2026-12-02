@@ -153,6 +153,11 @@
 .lp-hero__frame img {
   height: 100%;
 }
+.lp-hero__frame .hero-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .lp-hero__frame img {
   object-fit: cover;
   object-position: 50% 100%;
