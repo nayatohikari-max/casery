@@ -29,56 +29,34 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('trang chủ', () => {
-  it('có một H1 mới, mô tả CASERY và nút Đăng ký chơi thử dẫn tới form', async () => {
+  it('giữ đúng luồng giới thiệu và mở trang vụ án từ Hồ sơ #001', async () => {
     const user = userEvent.setup();
-    renderAt('/');
-    const h1s = screen.getAllByRole('heading', { level: 1 });
-    expect(h1s).toHaveLength(1);
-    expect(h1s[0]!.textContent).toBe('Nền tảng game trinh thám hay nhì vũ trụ');
-    expect(screen.getByText(/Game phá án 3D chơi cùng bạn bè ngay trên trình duyệt/)).toBeTruthy();
-    const hero = h1s[0]!.closest('section')!;
-    await user.click(within(hero).getByRole('link', { name: 'Đăng ký chơi thử' }));
-    expect(screen.getByRole('textbox', { name: 'Email nhận lịch' })).toBeTruthy();
+    const { container } = renderAt('/');
+    const main = screen.getByRole('main');
+    expect(
+      within(main)
+        .getAllByRole('heading', { level: 1 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Nền tảng game trinh thám hay nhì vũ trụ']);
+    expect(
+      within(main)
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Is My Girlfriend a Spy?', 'Tính năng', 'Cách chơi', 'Yêu cầu máy']);
+    expect(within(main).getByText(/chỉ riêng mình thấy/)).toBeTruthy();
+    expect(main.querySelector('video, form, details')).toBeNull();
+    expect(within(main).getAllByRole('link')).toHaveLength(1);
+    await user.click(within(main).getByRole('link', { name: 'Xem vụ án' }));
+    expect(container.querySelector('video')?.controls).toBe(true);
   });
 
-  it('đủ các phần chính, không còn chữ cũ và không có nút Xem giá', () => {
+  it('dùng ảnh bìa WebP và bản dự phòng, tải lười dưới hero', () => {
     renderAt('/');
-    for (const name of [
-      'Phá án cùng nhau. Ngay trên trình duyệt.',
-      'Is My Girlfriend a Spy?',
-      'Hàng Châu',
-      'Chia. Nối. Ký.',
-      'Cần gì để chơi',
-      'Câu hỏi thường gặp',
-      'Hồ sơ đầu tiên đang chờ',
-    ])
-      expect(screen.getByRole('heading', { name, level: 2 })).toBeTruthy();
-    const text = document.body.textContent ?? '';
-    expect(text).not.toMatch(/hàng nhì vũ trụ|giữ chỗ/i);
-    expect(text).not.toMatch(/—/);
-    expect(screen.queryByRole('button', { name: 'Xem giá' })).toBeNull();
-    // Chưa có ảnh trong game nào khác chapter1, nên phần 5.8 bị ẩn.
-    expect(screen.queryByRole('heading', { name: 'Bên trong vụ án' })).toBeNull();
-  });
-
-  it('trailer chưa tải khi chưa bấm xem', () => {
-    renderAt('/');
-    const video = document.querySelector('#trailer video')!;
-    expect(video.getAttribute('preload')).toBe('none');
-  });
-
-  it('ảnh có bản WebP và bản dự phòng, ảnh dưới màn hình đầu tải lười', () => {
-    renderAt('/');
-    const pictures = document.querySelectorAll('main picture');
-    expect(pictures.length).toBeGreaterThanOrEqual(2);
-    pictures.forEach((picture) => {
-      expect(picture.querySelector('source[type="image/webp"]')?.getAttribute('srcset')).toMatch(
-        /\.webp \d+w, .+\.webp \d+w/,
-      );
-      const img = picture.querySelector('img')!;
-      expect(img.getAttribute('src')).toMatch(/\.(jpg|png)$/);
-      expect(img.getAttribute('loading')).toBe('lazy');
-    });
+    const picture = document.querySelector('main picture')!;
+    expect(picture.querySelector('source[type="image/webp"]')?.getAttribute('srcset')).toMatch(
+      /\.webp \d+w, .+\.webp \d+w/,
+    );
+    expect(picture.querySelector('img')?.getAttribute('loading')).toBe('lazy');
   });
 
   it('footer có liên kết mạng xã hội và ẩn liên kết chưa có địa chỉ', () => {
@@ -121,22 +99,22 @@ describe('cảnh hero', () => {
 });
 
 describe('thanh menu', () => {
-  it('có Vụ án, Sự kiện, Đăng nhập, Đăng ký và không còn Thi đấu', () => {
-    renderAt('/');
-    const nav = screen.getAllByRole('navigation', { name: 'Menu CASERY' })[0]!;
-    const names = within(nav)
-      .getAllByRole('link')
-      .map((link) => link.textContent);
-    expect(names).toEqual(['Vụ án', 'Sự kiện', 'Đăng nhập', 'Đăng ký']);
-    expect(screen.queryByRole('link', { name: 'Thi đấu' })).toBeNull();
-  });
-
-  it('luôn có nút Đăng ký chơi thử dẫn tới form', async () => {
+  it('gộp Sắp ra mắt và Sự kiện dưới nút Vụ án', async () => {
     const user = userEvent.setup();
-    renderAt('/events');
-    const header = screen.getByRole('banner');
-    await user.click(within(header).getByRole('link', { name: 'Đăng ký chơi thử' }));
-    expect(screen.getByRole('textbox', { name: 'Email nhận lịch' })).toBeTruthy();
+    renderAt('/');
+    const nav = screen.getByRole('navigation', { name: 'Menu CASERY' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Về chúng mình', 'FAQ', 'Đăng nhập', 'Đăng ký']);
+    const cases = within(nav).getByRole('button', { name: 'Vụ án' });
+    await user.click(cases);
+    expect(within(nav).getByRole('link', { name: 'Sắp ra mắt' })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: 'Sự kiện' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    expect(document.activeElement).toBe(cases);
+    expect(within(nav).queryByRole('link', { name: 'Sự kiện' })).toBeNull();
   });
 
   it('vẫn giữ route trang Thi đấu', () => {

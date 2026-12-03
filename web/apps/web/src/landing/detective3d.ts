@@ -194,11 +194,14 @@ export async function mountDetective(
   let visible = true;
   let raf = 0;
   let last = performance.now();
-  const io = new IntersectionObserver(([entry]) => {
-    visible = !!entry?.isIntersecting;
-    if (visible) start();
-  });
-  io.observe(canvas);
+  const io =
+    'IntersectionObserver' in window
+      ? new IntersectionObserver(([entry]) => {
+          visible = !!entry?.isIntersecting;
+          if (visible) start();
+        })
+      : null;
+  io?.observe(canvas);
   const onVisibility = () => {
     if (!document.hidden) start();
   };
@@ -251,7 +254,7 @@ export async function mountDetective(
     next,
     dispose() {
       cancelAnimationFrame(raf);
-      io.disconnect();
+      io?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointermove', onMove);
       mixer.stopAllAction();

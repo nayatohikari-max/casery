@@ -12,7 +12,6 @@ export type LandingImage = {
 
 export const images = {
   cover: { name: 'fb-cover', fallback: 'jpg', width: 1672, height: 941, small: 1280 },
-  chapter1: { name: 'chapter1', fallback: 'jpg', width: 2048, height: 1143, small: 1280 },
 } satisfies Record<string, LandingImage>;
 
 export const landingAsset = (file: string) => import.meta.env.BASE_URL + 'assets/landing/' + file;
@@ -32,20 +31,6 @@ export const features: { icon: FeatureIcon; title: MessageKey; text: MessageKey 
   { icon: 'free', title: 'features.free.title', text: 'features.free.text' },
 ];
 
-/**
- * TODO(Phúc): chú thích nhân vật Chương 1. Hiện mới công bố Elena, nên để trống.
- * Thêm khóa i18n cho vai (role) trước khi điền.
- */
-export const chapterCast: { name: string; role: MessageKey }[] = [];
-
-/**
- * Ảnh trong game (mục 5.8). Hiện chỉ có chapter1, đã dùng ở phần Chương 1,
- * nên mảng trống và cả phần bị ẩn. Có ảnh mới thì thêm vào đây (4 đến 6 ảnh),
- * ô còn thiếu sẽ hiện khung "Ảnh trong game sẽ cập nhật".
- */
-export const gallery: { image: LandingImage; caption: MessageKey }[] = [];
-export const galleryMinSlots = 4;
-
 export const faq: { q: MessageKey; a: MessageKey }[] = [
   { q: 'faq.q1', a: 'faq.a1' },
   { q: 'faq.q2', a: 'faq.a2' },
@@ -62,8 +47,10 @@ export const footerColumns: { title: MessageKey; links: FooterLink[] }[] = [
   {
     title: 'brand',
     links: [
-      { label: 'nav.game', to: '/menu' },
+      { label: 'nav.cases', to: '/menu' },
       { label: 'nav.events', to: '/events' },
+      { label: 'nav.about', to: '/about' },
+      { label: 'faq.title', to: '/faq' },
     ],
   },
   {
