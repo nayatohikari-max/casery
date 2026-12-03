@@ -1,32 +1,40 @@
+import { useEffect, useRef } from 'react';
 import { Footer } from './Footer';
 import { Hero } from './Hero';
-import {
-  About,
-  CaseFile,
-  Chapter,
-  Faq,
-  Features,
-  FinalCta,
-  Gallery,
-  Requirements,
-  Steps,
-} from './Sections';
+import { CaseFile, Features, Requirements, Steps } from './Sections';
 import './landing.css';
 
 export function Landing() {
+  const landing = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (
+      !landing.current ||
+      !('IntersectionObserver' in window) ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('reveal-in');
+          watcher.unobserve(entry.target);
+        }
+      },
+      { threshold: 0 },
+    );
+    for (const node of landing.current.querySelectorAll('[data-reveal]')) watcher.observe(node);
+    return () => watcher.disconnect();
+  }, []);
+
   return (
     <>
-      <main className="lp">
+      <main className="lp" ref={landing}>
         <Hero />
-        <About />
         <CaseFile />
-        <Chapter />
-        <Steps />
         <Features />
-        <Gallery />
+        <Steps />
         <Requirements />
-        <Faq />
-        <FinalCta />
       </main>
       <Footer />
     </>

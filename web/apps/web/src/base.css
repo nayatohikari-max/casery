@@ -1,52 +1,88 @@
 @font-face {
-  font-family: 'Anton';
-  src: url('/anton-regular.ttf') format('truetype');
-  font-weight: 400;
+  font-family: Nunito;
+  src: url('/nunito.ttf') format('truetype');
+  font-weight: 200 1000;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Be Vietnam Pro';
-  src: url('/be-vietnam-pro-regular.ttf') format('truetype');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Be Vietnam Pro';
-  src: url('/be-vietnam-pro-bold.ttf') format('truetype');
-  font-weight: 700;
+  font-family: Nunito;
+  src: url('/nunito-italic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 200 1000;
   font-display: swap;
 }
 
 :root {
-  --ink: #0b0f17;
-  --surface: #121826;
-  --surface-edge: #2a3242;
-  --beige: #e8dcc4;
-  --muted: #a99f8c;
-  --paper: #efe6d2;
-  --paper-ink: #1b2433;
-  /* Nền phần nhấn và nút chính. Chữ --paper trên nền này đạt 5.2:1. */
-  --red: #b3262e;
-  /* Chữ và viền đỏ trên nền tối: đạt 5.2:1 trên --ink và 4.8:1 trên --surface. */
-  --red-bright: #e4525a;
-  --blue: #7fa7c9;
-  --display: 'Anton', 'Oswald', 'Arial Narrow', sans-serif;
-  --type: 'Be Vietnam Pro', system-ui, sans-serif;
-
+  --type: Nunito, system-ui, sans-serif;
+  --brand-red: #f61c25;
+  --portal-bg: #fefefe;
+  --portal-panel: #fefefe;
+  --portal-tint: #f6f4f2;
+  --portal-edge: #d7d1cd;
+  --portal-text: #161416;
+  --portal-muted: #544f55;
+  --portal-gold: #763c22;
+  --portal-accent: #c20e1b;
+  --portal-accent-hover: #a90916;
+  --portal-red-text: #b90f1b;
+  --portal-hover: #f1e9e7;
+  --portal-header: 72px;
+  --surface-radius: 16px;
+  --site-width: 1200px;
+  --site-gutter: clamp(16px, 5vw, 56px);
   font-family: var(--type);
-  line-height: 1.5;
-  color: var(--beige);
-  background: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  color: var(--portal-text);
+  background: var(--portal-bg);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --portal-bg: #141214;
+  --portal-panel: #201d20;
+  --portal-tint: #1c191c;
+  --portal-edge: #49434a;
+  --portal-text: #fefefe;
+  --portal-muted: #c9c2c9;
+  --portal-gold: #f0bd91;
+  --portal-accent: #c81020;
+  --portal-accent-hover: #e41b2a;
+  --portal-red-text: #ff6972;
+  --portal-hover: #362c32;
   color-scheme: dark;
 }
+
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: var(--ink);
 }
 :focus-visible {
-  outline: 3px solid var(--paper);
+  outline: 2px solid var(--portal-red-text);
   outline-offset: 3px;
+}
+.site-container {
+  width: min(var(--site-width), calc(100% - 2 * var(--site-gutter)));
+  margin-inline: auto;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.17;
+  margin: 0 0 0.55em;
+  font-weight: 800;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3.65rem);
+}
+h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+}
+h3 {
+  font-size: 1.23rem;
+}
+p {
+  margin: 0 0 1em;
 }

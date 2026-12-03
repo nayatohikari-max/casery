@@ -83,16 +83,19 @@ export function useHeroMotion(hostRef: RefObject<HTMLElement | null>, enabled: b
       input.current.inside = false;
       wake();
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? true;
-      if (visible) wake();
-    });
-    observer.observe(host);
+    const observer =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(([entry]) => {
+            visible = entry?.isIntersecting ?? true;
+            if (visible) wake();
+          })
+        : null;
+    observer?.observe(host);
     window.addEventListener('pointermove', onMove, { passive: true });
     host.addEventListener('pointerleave', onLeave);
     return () => {
       cancelAnimationFrame(raf);
-      observer.disconnect();
+      observer?.disconnect();
       window.removeEventListener('pointermove', onMove);
       host.removeEventListener('pointerleave', onLeave);
       wakeRef.current = () => {};

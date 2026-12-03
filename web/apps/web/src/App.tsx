@@ -3,108 +3,188 @@ import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 
 import { LocaleContext, useTranslation, type Locale } from './i18n';
 import { Landing } from './landing/Landing';
 import { Competition, Events, Game, Playtest } from './portal/Pages';
-import { playtestPath } from './portal/routes';
 import { AccountForm } from './portal/AccountForm';
+import { About } from './portal/About';
+import { Faq } from './portal/Faq';
 import './portal/portal.css';
 
-const links = [
-  { to: '/menu', label: 'nav.game' },
-  { to: '/events', label: 'nav.events' },
-  { to: '/login', label: 'nav.login' },
-  { to: '/signup', label: 'nav.signup' },
-] as const;
+type Theme = 'light' | 'dark';
 
-function Navigation({ mobile = false }: { mobile?: boolean }) {
-  const t = useTranslation();
-  const location = useLocation();
-  const menu = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    menu.current?.removeAttribute('open');
-  }, [location]);
-
-  const items = links.map(({ to, label }) => (
-    <NavLink key={to} className={to === '/signup' ? 'portal-signup' : undefined} to={to}>
-      {t(label)}
-    </NavLink>
-  ));
-
-  return mobile ? (
-    <details
-      className="portal-mobile"
-      ref={menu}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          event.currentTarget.open = false;
-          event.currentTarget.querySelector('summary')?.focus();
-        }
-      }}
-    >
-      <summary aria-label={t('nav.menu')}>
-        <span aria-hidden="true">☰</span>
-      </summary>
-      <nav aria-label={t('nav.menu')}>{items}</nav>
-    </details>
-  ) : (
-    <nav className="portal-nav" aria-label={t('nav.menu')}>
-      {items}
-    </nav>
-  );
-}
-
-const localeKey = 'casery.locale';
-
-function initialLocale(): Locale {
+function readPreference(key: string) {
   try {
-    return localStorage.getItem(localeKey) === 'en' ? 'en' : 'vi';
+    return localStorage.getItem(key);
   } catch {
-    return 'vi';
+    return null;
   }
 }
 
-export function AppRoutes() {
-  const [locale, setLocale] = useState(initialLocale);
-  useEffect(() => {
-    document.documentElement.lang = locale;
-    try {
-      localStorage.setItem(localeKey, locale);
-    } catch {
-      // Keep the current selection if storage is unavailable.
-    }
-  }, [locale]);
-
-  return (
-    <LocaleContext.Provider value={locale}>
-      <PortalRoutes locale={locale} onLocaleChange={setLocale} />
-    </LocaleContext.Provider>
-  );
+function savePreference(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Preferences remain usable for the current session.
+  }
 }
 
-function PortalRoutes({
+function Header({
   locale,
   onLocaleChange,
+  theme,
+  onThemeChange,
 }: {
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
+  theme: Theme;
+  onThemeChange: () => void;
 }) {
   const t = useTranslation();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const header = useRef<HTMLElement>(null);
+  const casesArea = useRef<HTMLDivElement>(null);
+  const casesButton = useRef<HTMLButtonElement>(null);
+  const mobileButton = useRef<HTMLButtonElement>(null);
+  const [menu, setMenu] = useState(false);
+  const [cases, setCases] = useState(false);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!menu && !cases) return;
+    function dismiss(event: PointerEvent) {
+      if (!(event.target instanceof Node)) return;
+      if (!casesArea.current?.contains(event.target)) setCases(false);
+      if (!header.current?.contains(event.target)) setMenu(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      if (cases) {
+        setCases(false);
+        casesButton.current?.focus();
+      } else if (menu) {
+        setMenu(false);
+        mobileButton.current?.focus();
+      }
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [menu, cases]);
 
+  const toggleLabel = t(theme === 'dark' ? 'nav.useLight' : 'nav.useDark');
   return (
-    <>
-      <header className="portal-bar">
-        <Link to="/landing" className="portal-brand" aria-label={t('nav.home')}>
-          <img src={import.meta.env.BASE_URL + 'casery-logo.png'} alt="" width="54" height="54" />
+    <header className="portal-bar" ref={header}>
+      <div className="portal-bar__inner">
+        <Link
+          to="/landing"
+          className="portal-brand"
+          aria-label={t('nav.home')}
+          onClick={() => {
+            setMenu(false);
+            setCases(false);
+          }}
+        >
+          <img src={import.meta.env.BASE_URL + 'casery-logo.png'} alt="" width="46" height="46" />
+          <span>CASERY</span>
         </Link>
+        <nav
+          className="portal-nav"
+          data-open={menu}
+          id="site-navigation"
+          aria-label={t('nav.menu')}
+        >
+          <div className="cases-nav" ref={casesArea}>
+            <button
+              ref={casesButton}
+              className="nav-button"
+              type="button"
+              aria-expanded={cases}
+              aria-controls="case-navigation"
+              data-active={['/menu', '/events'].includes(location.pathname)}
+              onClick={() => setCases(!cases)}
+            >
+              {t('nav.cases')} <span aria-hidden="true">⌄</span>
+            </button>
+            <div
+              className="cases-dropdown"
+              id="case-navigation"
+              hidden={!cases}
+              onClick={() => {
+                setCases(false);
+                setMenu(false);
+              }}
+            >
+              <NavLink to="/menu">{t('nav.comingSoon')}</NavLink>
+              <NavLink to="/events">{t('nav.events')}</NavLink>
+            </div>
+          </div>
+          <NavLink
+            to="/about"
+            onClick={() => {
+              setMenu(false);
+              setCases(false);
+            }}
+          >
+            {t('nav.about')}
+          </NavLink>
+          <NavLink
+            to="/faq"
+            onClick={() => {
+              setMenu(false);
+              setCases(false);
+            }}
+          >
+            FAQ
+          </NavLink>
+          <NavLink
+            to="/login"
+            className="nav-account"
+            onClick={() => {
+              setMenu(false);
+              setCases(false);
+            }}
+          >
+            {t('nav.login')}
+          </NavLink>
+          <NavLink
+            to="/signup"
+            className="nav-account"
+            onClick={() => {
+              setMenu(false);
+              setCases(false);
+            }}
+          >
+            {t('nav.signup')}
+          </NavLink>
+        </nav>
         <div className="portal-actions">
-          <Navigation />
-          <Link className="portal-cta" to={playtestPath}>
-            {t('playtest.cta')}
-          </Link>
+          <button
+            type="button"
+            className="nav-button theme-button"
+            onClick={onThemeChange}
+            aria-label={toggleLabel}
+            title={toggleLabel}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
+                </>
+              ) : (
+                <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z" />
+              )}
+            </svg>
+          </button>
           <div className="language-switch" role="group" aria-label={t('nav.language')}>
             {(['vi', 'en'] as const).map((option) => (
               <button
@@ -119,22 +199,85 @@ function PortalRoutes({
               </button>
             ))}
           </div>
-          <Navigation mobile />
+          <button
+            ref={mobileButton}
+            className="nav-button mobile-toggle"
+            type="button"
+            aria-label={t('nav.menu')}
+            aria-controls="site-navigation"
+            aria-expanded={menu}
+            onClick={() => {
+              setMenu(!menu);
+              setCases(false);
+            }}
+          >
+            <span aria-hidden="true">☰</span>
+          </button>
         </div>
-      </header>
+      </div>
+    </header>
+  );
+}
+
+export function AppRoutes() {
+  const [locale, setLocale] = useState<Locale>(() =>
+    readPreference('casery.locale') === 'en' ? 'en' : 'vi',
+  );
+  const [choice, setChoice] = useState<Theme | null>(() => {
+    const saved = readPreference('casery.theme');
+    return saved === 'light' || saved === 'dark' ? saved : null;
+  });
+  const [systemDark, setSystemDark] = useState(
+    () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false,
+  );
+  const theme = choice ?? (systemDark ? 'dark' : 'light');
+  const location = useLocation();
+
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const update = (event: MediaQueryListEvent) => setSystemDark(event.matches);
+    media?.addEventListener('change', update);
+    return () => media?.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    savePreference('casery.locale', locale);
+  }, [locale]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    if (choice) savePreference('casery.theme', choice);
+  }, [theme, choice]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  return (
+    <LocaleContext.Provider value={locale}>
+      <Header
+        key={location.key}
+        locale={locale}
+        onLocaleChange={setLocale}
+        theme={theme}
+        onThemeChange={() => setChoice(theme === 'dark' ? 'light' : 'dark')}
+      />
       <Routes>
-        <Route path="/" element={<Landing />} />
+        <Route path="/" element={<Navigate to="/landing" replace />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/gioi-thieu" element={<Landing />} />
         <Route path="/menu" element={<Game />} />
         <Route path="/choi-thu" element={<Playtest />} />
         <Route path="/events" element={<Events />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/faq" element={<Faq />} />
         <Route path="/competition" element={<Competition />} />
         <Route path="/login" element={<AccountForm key="login" />} />
         <Route path="/signup" element={<AccountForm key="signup" signup />} />
         <Route path="*" element={<Navigate to="/landing" replace />} />
       </Routes>
-    </>
+    </LocaleContext.Provider>
   );
 }
 
