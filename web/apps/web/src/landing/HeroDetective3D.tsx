@@ -35,7 +35,10 @@ export function HeroDetective3D() {
     loadDetective()
       .then(({ mountDetective }) =>
         mountDetective(canvas, landingAsset('detective.glb'), () => {
-          if (!cancelled) setLive(true);
+          if (cancelled) return;
+          setLive(true);
+          // Màn loading chờ tín hiệu này để biết thám tử 3D đã sẵn sàng.
+          window.dispatchEvent(new Event('casery:hero-ready'));
         }),
       )
       .then((handle) => {
@@ -43,7 +46,8 @@ export function HeroDetective3D() {
         else handleRef.current = handle;
       })
       .catch(() => {
-        // Không có WebGL hoặc tải lỗi: giữ ảnh tĩnh.
+        // Không có WebGL hoặc tải lỗi: giữ ảnh tĩnh, báo màn loading khỏi chờ.
+        window.dispatchEvent(new Event('casery:hero-ready'));
       });
     return () => {
       cancelled = true;

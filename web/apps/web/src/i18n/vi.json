@@ -189,5 +189,7 @@
   "steps.mission": "Nhiệm vụ",
   "req.ok": "Đạt",
   "req.warn": "Nên đổi",
-  "req.check": "Tự kiểm tra"
+  "req.check": "Tự kiểm tra",
+  "splash.loading": "Đang mở hồ sơ",
+  "splash.skip": "Nhấn để bỏ qua"
 }

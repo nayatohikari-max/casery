@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Footer } from './Footer';
 import { Hero } from './Hero';
 import { CaseFile, Features, Requirements, Steps } from './Sections';
+import { Splash } from './Splash';
 import './landing.css';
 
 export function Landing() {
@@ -38,6 +39,7 @@ export function Landing() {
 
   return (
     <>
+      <Splash />
       <main className="lp" ref={landing}>
         <Hero />
         <CaseFile />

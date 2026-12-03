@@ -189,5 +189,7 @@
   "steps.mission": "Mission",
   "req.ok": "OK",
   "req.warn": "Switch",
-  "req.check": "Check yourself"
+  "req.check": "Check yourself",
+  "splash.loading": "Opening case file",
+  "splash.skip": "Press to skip"
 }
