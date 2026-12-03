@@ -11,6 +11,8 @@ export function translate(locale: Locale, key: MessageKey): string {
 }
 
 export const LocaleContext = createContext<Locale>('vi');
+/** Đổi ngôn ngữ từ chỗ không có thanh menu (ví dụ phần Cài đặt ở trang chủ). */
+export const SetLocaleContext = createContext<(locale: Locale) => void>(() => {});
 
 export function useTranslation() {
   const locale = useContext(LocaleContext);

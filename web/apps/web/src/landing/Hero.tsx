@@ -1,44 +1,116 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Link } from 'react-router';
 import { useTranslation, type MessageKey } from '../i18n';
 import { HeroScene } from './HeroScene';
+import { AboutPanel, AccountPanel, CasePanel, GuidePanel, SettingsPanel } from './Panels';
 
-/** Các mục menu chính. Mục đầu mở trang vụ án, các mục sau cuộn tới màn tương ứng. */
-const items: { label: MessageKey; to?: string; target?: string }[] = [
+type PanelId = 'case' | 'guide' | 'account' | 'settings' | 'about';
+
+/** Menu chính. Mục có `to` chuyển trang, mục có `panel` mở bảng ngay trong màn hình. */
+const items: { label: MessageKey; to?: string; panel?: PanelId }[] = [
   { label: 'menu.start', to: '/menu' },
-  { label: 'menu.cases', target: 'lp-case' },
-  { label: 'menu.howto', target: 'lp-steps' },
-  { label: 'menu.features', target: 'lp-features' },
-  { label: 'menu.system', target: 'lp-req' },
+  { label: 'menu.cases', panel: 'case' },
+  { label: 'menu.guide', panel: 'guide' },
+  { label: 'menu.events', to: '/events' },
+  { label: 'menu.account', panel: 'account' },
+  { label: 'menu.settings', panel: 'settings' },
+  { label: 'menu.about', panel: 'about' },
 ];
 
-function goTo(id: string) {
-  const target = document.getElementById(id);
-  if (!target) return;
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  target.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+const menuButtons = (list: RefObject<HTMLUListElement | null>) =>
+  list.current?.querySelectorAll<HTMLElement>('a, button');
+
+/** Bảng mở từ menu: có tiêu đề, nút quay lại; Esc cũng đóng. */
+function Sheet({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const t = useTranslation();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus({ preventScroll: true }), [title]);
+  return (
+    <section className="lp-sheet" id="lp-sheet" aria-labelledby="lp-sheet-title">
+      <header className="lp-sheet__head">
+        <h2 id="lp-sheet-title" ref={heading} tabIndex={-1}>
+          {title}
+        </h2>
+        <button type="button" className="lp-sheet__back" onClick={onClose}>
+          <span aria-hidden="true">◂ </span>
+          {t('menu.back')}
+          <kbd aria-hidden="true">Esc</kbd>
+        </button>
+      </header>
+      <div className="lp-sheet__body">{children}</div>
+    </section>
+  );
 }
 
 /**
- * Màn hình tiêu đề kiểu game: căn phòng có thám tử 3D phủ kín màn hình,
- * menu dọc bên trái. Rê chuột hoặc dùng phím mũi tên để chọn mục.
+ * Màn hình tiêu đề kiểu game: căn phòng có thám tử 3D phủ kín màn hình, menu
+ * dọc bên trái, không có thanh menu trên cùng. Rê chuột hoặc dùng phím mũi tên
+ * để chọn mục.
  */
-export function Hero() {
+export function Hero({
+  onReplayIntro,
+  focusMenu,
+}: {
+  onReplayIntro: () => void;
+  focusMenu: boolean;
+}) {
   const t = useTranslation();
   const [active, setActive] = useState(0);
+  const [open, setOpen] = useState<number | null>(null);
   const list = useRef<HTMLUListElement>(null);
+
+  // Vừa xem xong đoạn mở đầu và màn logo thì đặt con trỏ vào khung menu (chưa vào
+  // mục nào), để ai bấm Enter liên tục cho qua màn logo không lỡ vào trang vụ án.
+  useEffect(() => {
+    if (focusMenu) list.current?.focus({ preventScroll: true });
+  }, [focusMenu]);
+
+  useEffect(() => {
+    if (open === null) return;
+    function onKey(event: globalThis.KeyboardEvent) {
+      // Đoạn mở đầu đang chiếu đè lên (menu bị inert) thì Esc là của đoạn mở đầu.
+      if (event.key !== 'Escape' || list.current?.closest('[inert]')) return;
+      menuButtons(list)?.[open!]?.focus();
+      setOpen(null);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   function onKeyDown(event: KeyboardEvent<HTMLUListElement>) {
     const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    const next = (active + step + items.length) % items.length;
+    // Đang ở khung menu thì phím mũi tên đầu tiên chọn đúng mục đang sáng.
+    const next =
+      event.target === list.current ? active : (active + step + items.length) % items.length;
     setActive(next);
-    list.current?.querySelectorAll<HTMLElement>('a, button')[next]?.focus();
+    menuButtons(list)?.[next]?.focus();
   }
 
+  function close() {
+    if (open !== null) menuButtons(list)?.[open]?.focus();
+    setOpen(null);
+  }
+
+  const panel = open === null ? undefined : items[open]!.panel;
   return (
-    <section className="lp-hero" aria-labelledby="lp-hero-title">
+    <section className="lp-hero" aria-labelledby="lp-hero-title" data-sheet={open !== null}>
       <div className="lp-hero__frame" aria-hidden="true">
         <HeroScene />
       </div>
@@ -56,7 +128,7 @@ export function Hero() {
           <p className="lp-title__lead">{t('hero.lead')}</p>
         </div>
         <nav aria-label={t('menu.label')}>
-          <ul className="lp-menu" ref={list} onKeyDown={onKeyDown}>
+          <ul className="lp-menu" ref={list} tabIndex={-1} onKeyDown={onKeyDown}>
             {items.map((item, index) => {
               const props = {
                 className: 'lp-menu__item',
@@ -71,7 +143,13 @@ export function Hero() {
                       {t(item.label)}
                     </Link>
                   ) : (
-                    <button {...props} type="button" onClick={() => goTo(item.target!)}>
+                    <button
+                      {...props}
+                      type="button"
+                      aria-expanded={open === index}
+                      aria-controls={open === index ? 'lp-sheet' : undefined}
+                      onClick={() => setOpen(open === index ? null : index)}
+                    >
                       {t(item.label)}
                     </button>
                   )}
@@ -84,6 +162,15 @@ export function Hero() {
           </p>
         </nav>
       </div>
+      {open !== null && (
+        <Sheet title={t(items[open]!.label)} onClose={close}>
+          {panel === 'case' && <CasePanel />}
+          {panel === 'guide' && <GuidePanel />}
+          {panel === 'account' && <AccountPanel />}
+          {panel === 'settings' && <SettingsPanel onReplayIntro={onReplayIntro} />}
+          {panel === 'about' && <AboutPanel />}
+        </Sheet>
+      )}
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { landingAsset } from './data';
+import { markHeroReady } from './heroReady';
 import type { DetectiveHandle } from './detective3d';
 import { usePrefersReducedMotion } from './useReducedMotion';
 
@@ -38,7 +39,7 @@ export function HeroDetective3D() {
           if (cancelled) return;
           setLive(true);
           // Màn loading chờ tín hiệu này để biết thám tử 3D đã sẵn sàng.
-          window.dispatchEvent(new Event('casery:hero-ready'));
+          markHeroReady();
         }),
       )
       .then((handle) => {
@@ -47,7 +48,7 @@ export function HeroDetective3D() {
       })
       .catch(() => {
         // Không có WebGL hoặc tải lỗi: giữ ảnh tĩnh, báo màn loading khỏi chờ.
-        window.dispatchEvent(new Event('casery:hero-ready'));
+        markHeroReady();
       });
     return () => {
       cancelled = true;

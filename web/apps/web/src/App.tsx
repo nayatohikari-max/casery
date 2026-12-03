@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router';
-import { LocaleContext, useTranslation, type Locale } from './i18n';
+import { LocaleContext, SetLocaleContext, useTranslation, type Locale } from './i18n';
 import { Landing } from './landing/Landing';
 import { Competition, Events, Game, Playtest } from './portal/Pages';
 import { AccountForm } from './portal/AccountForm';
@@ -232,6 +232,8 @@ export function AppRoutes() {
   );
   const theme = choice ?? (systemDark ? 'dark' : 'light');
   const location = useLocation();
+  // Trang chủ là màn hình game: không có thanh menu, mọi mục nằm trong menu của game.
+  const gameScreen = ['/landing', '/gioi-thieu'].includes(location.pathname);
 
   useEffect(() => {
     const media = window.matchMedia?.('(prefers-color-scheme: dark)');
@@ -256,27 +258,31 @@ export function AppRoutes() {
 
   return (
     <LocaleContext.Provider value={locale}>
-      <Header
-        key={location.key}
-        locale={locale}
-        onLocaleChange={setLocale}
-        theme={theme}
-        onThemeChange={() => setChoice(theme === 'dark' ? 'light' : 'dark')}
-      />
-      <Routes>
-        <Route path="/" element={<Navigate to="/landing" replace />} />
-        <Route path="/landing" element={<Landing />} />
-        <Route path="/gioi-thieu" element={<Landing />} />
-        <Route path="/menu" element={<Game />} />
-        <Route path="/choi-thu" element={<Playtest />} />
-        <Route path="/events" element={<Events />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/faq" element={<Faq />} />
-        <Route path="/competition" element={<Competition />} />
-        <Route path="/login" element={<AccountForm key="login" />} />
-        <Route path="/signup" element={<AccountForm key="signup" signup />} />
-        <Route path="*" element={<Navigate to="/landing" replace />} />
-      </Routes>
+      <SetLocaleContext.Provider value={setLocale}>
+        {!gameScreen && (
+          <Header
+            key={location.key}
+            locale={locale}
+            onLocaleChange={setLocale}
+            theme={theme}
+            onThemeChange={() => setChoice(theme === 'dark' ? 'light' : 'dark')}
+          />
+        )}
+        <Routes>
+          <Route path="/" element={<Navigate to="/landing" replace />} />
+          <Route path="/landing" element={<Landing />} />
+          <Route path="/gioi-thieu" element={<Landing />} />
+          <Route path="/menu" element={<Game />} />
+          <Route path="/choi-thu" element={<Playtest />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/competition" element={<Competition />} />
+          <Route path="/login" element={<AccountForm key="login" />} />
+          <Route path="/signup" element={<AccountForm key="signup" signup />} />
+          <Route path="*" element={<Navigate to="/landing" replace />} />
+        </Routes>
+      </SetLocaleContext.Provider>
     </LocaleContext.Provider>
   );
 }

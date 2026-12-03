@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -29,53 +29,76 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('trang chủ', () => {
-  it('giữ đúng luồng giới thiệu và mở trang vụ án từ Hồ sơ #001', async () => {
-    const user = userEvent.setup();
-    const { container } = renderAt('/');
+  it('là màn hình game: không có thanh menu trên cùng, mọi mục nằm trong menu chính', () => {
+    renderAt('/');
+    expect(screen.queryByRole('navigation', { name: 'Menu CASERY' })).toBeNull();
     const main = screen.getByRole('main');
     expect(
       within(main)
         .getAllByRole('heading', { level: 1 })
         .map((heading) => heading.textContent),
     ).toEqual(['Nền tảng game trinh thám hay nhì vũ trụ']);
-    expect(
-      within(main)
-        .getAllByRole('heading', { level: 2 })
-        .map((heading) => heading.textContent),
-    ).toEqual(['Chọn vụ án', 'Cách chơi', 'Tính năng', 'Yêu cầu máy']);
-    expect(
-      within(main).getByRole('heading', { level: 3, name: 'Is My Girlfriend a Spy?' }),
-    ).toBeTruthy();
-    expect(within(main).getByText(/chỉ riêng mình thấy/)).toBeTruthy();
-    expect(main.querySelector('video, form, details')).toBeNull();
-    // Menu chính: mục đầu mở trang vụ án, các mục còn lại cuộn tới màn tương ứng.
     const menu = within(main).getByRole('navigation', { name: 'Menu chính' });
-    expect(within(menu).getByRole('link', { name: 'Bắt đầu phá án' }).getAttribute('href')).toBe(
-      '/menu',
-    );
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Bắt đầu phá án', '/menu'],
+      ['Sự kiện', '/events'],
+    ]);
     expect(
       within(menu)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Chọn vụ án', 'Cách chơi', 'Tính năng', 'Kiểm tra máy']);
-    expect(within(main).getAllByRole('link')).toHaveLength(2);
-    await user.click(within(main).getByRole('link', { name: 'Xem vụ án' }));
-    expect(container.querySelector('video')?.controls).toBe(true);
+    ).toEqual(['Chọn vụ án', 'Hướng dẫn', 'Tài khoản', 'Cài đặt', 'Giới thiệu']);
+    expect(main.querySelector('video, form, details')).toBeNull();
   });
 
-  it('dùng ảnh bìa WebP và bản dự phòng, tải lười dưới hero', () => {
-    renderAt('/');
-    const picture = document.querySelector('main picture')!;
+  it('mở Hồ sơ vụ án ngay trong màn hình, Esc để quay lại, rồi vào trang vụ án', async () => {
+    const user = userEvent.setup();
+    const { container } = renderAt('/');
+    const cases = screen.getByRole('button', { name: 'Chọn vụ án' });
+    await user.click(cases);
+    expect(cases.getAttribute('aria-expanded')).toBe('true');
+    const sheet = screen.getByRole('region', { name: 'Chọn vụ án' });
+    expect(
+      within(sheet).getByRole('heading', { level: 3, name: 'Is My Girlfriend a Spy?' }),
+    ).toBeTruthy();
+    const picture = sheet.querySelector('picture')!;
     expect(picture.querySelector('source[type="image/webp"]')?.getAttribute('srcset')).toMatch(
       /\.webp \d+w, .+\.webp \d+w/,
     );
-    expect(picture.querySelector('img')?.getAttribute('loading')).toBe('lazy');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('region', { name: 'Chọn vụ án' })).toBeNull();
+    expect(document.activeElement).toBe(cases);
+    await user.click(cases);
+    await user.click(screen.getByRole('link', { name: 'Xem vụ án' }));
+    expect(container.querySelector('video')?.controls).toBe(true);
   });
 
-  it('footer có liên kết mạng xã hội và ẩn liên kết chưa có địa chỉ', () => {
+  it('Hướng dẫn gồm cách chơi và tính năng', async () => {
+    const user = userEvent.setup();
     renderAt('/');
-    const footer = screen.getByRole('contentinfo');
-    const facebook = within(footer).getByRole('link', { name: /Facebook/ });
+    await user.click(screen.getByRole('button', { name: 'Hướng dẫn' }));
+    const sheet = screen.getByRole('region', { name: 'Hướng dẫn' });
+    expect(
+      within(sheet)
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Cách chơi', 'Tính năng']);
+    expect(within(sheet).getByText(/chỉ riêng mình thấy/)).toBeTruthy();
+  });
+
+  it('Giới thiệu có mạng xã hội và ẩn liên kết chưa có địa chỉ', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    await user.click(screen.getByRole('button', { name: 'Giới thiệu' }));
+    const sheet = screen.getByRole('region', { name: 'Giới thiệu' });
+    expect(within(sheet).getByRole('link', { name: 'Về chúng mình' }).getAttribute('href')).toBe(
+      '/about',
+    );
+    const facebook = within(sheet).getByRole('link', { name: /Facebook/ });
     expect(facebook.getAttribute('href')).toBe(
       'https://www.facebook.com/profile.php?id=61596795279713',
     );
@@ -86,13 +109,27 @@ describe('trang chủ', () => {
       ['TikTok', 'https://www.tiktok.com/@casery.studio'],
     ] as const)
       expect(
-        within(footer)
+        within(sheet)
           .getByRole('link', { name: new RegExp(name) })
           .getAttribute('href'),
       ).toBe(href);
     // Chính sách dữ liệu chưa có link nên chưa hiện.
-    expect(within(footer).queryByRole('link', { name: /Chính sách dữ liệu/ })).toBeNull();
-    expect(within(footer).getByText('CASERY · Dự án sinh viên UEH')).toBeTruthy();
+    expect(within(sheet).queryByRole('link', { name: /Chính sách dữ liệu/ })).toBeNull();
+    expect(within(sheet).getByText('CASERY · Dự án sinh viên UEH')).toBeTruthy();
+  });
+
+  it('Cài đặt đổi được ngôn ngữ và xem lại đoạn mở đầu', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }));
+    await user.click(screen.getByRole('button', { name: 'Xem lại đoạn mở đầu' }));
+    const intro = screen.getByRole('dialog', { name: 'Đoạn mở đầu' });
+    expect(within(intro).getByText(/Gần nửa đêm/, { selector: '[aria-live]' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.click(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy();
+    expect(localStorage.getItem('casery.locale')).toBe('en');
   });
 });
 
@@ -114,7 +151,7 @@ describe('cảnh hero', () => {
 describe('thanh menu', () => {
   it('gộp Sắp ra mắt và Sự kiện dưới nút Vụ án', async () => {
     const user = userEvent.setup();
-    renderAt('/');
+    renderAt('/faq');
     const nav = screen.getByRole('navigation', { name: 'Menu CASERY' });
     expect(
       within(nav)

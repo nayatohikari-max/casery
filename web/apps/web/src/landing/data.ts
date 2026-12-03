@@ -40,31 +40,13 @@ export const faq: { q: MessageKey; a: MessageKey }[] = [
   { q: 'faq.q6', a: 'faq.a6' },
 ];
 
-export type FooterLink = { label: MessageKey; to?: string; href?: string };
-
-/** Liên kết để trống (href: '') sẽ không hiện cho tới khi được điền. */
-export const footerColumns: { title: MessageKey; links: FooterLink[] }[] = [
-  {
-    title: 'brand',
-    links: [
-      { label: 'nav.cases', to: '/menu' },
-      { label: 'nav.events', to: '/events' },
-      { label: 'nav.about', to: '/about' },
-      { label: 'faq.title', to: '/faq' },
-    ],
-  },
-  {
-    title: 'footer.follow',
-    links: [
-      { label: 'footer.facebook', href: 'https://www.facebook.com/profile.php?id=61596795279713' },
-      { label: 'footer.instagram', href: 'https://www.instagram.com/casery.gg/' },
-      { label: 'footer.threads', href: 'https://www.threads.com/@casery.gg' },
-      { label: 'footer.tiktok', href: 'https://www.tiktok.com/@casery.studio' },
-    ],
-  },
-  {
-    title: 'footer.legal',
-    // TODO(Phúc): điền link Chính sách dữ liệu.
-    links: [{ label: 'footer.privacy', href: '' }],
-  },
+/** Mạng xã hội, hiện trong mục Giới thiệu của menu trang chủ. */
+export const socialLinks: { label: MessageKey; href: string }[] = [
+  { label: 'footer.facebook', href: 'https://www.facebook.com/profile.php?id=61596795279713' },
+  { label: 'footer.instagram', href: 'https://www.instagram.com/casery.gg/' },
+  { label: 'footer.threads', href: 'https://www.threads.com/@casery.gg' },
+  { label: 'footer.tiktok', href: 'https://www.tiktok.com/@casery.studio' },
 ];
+
+/** Để trống thì chưa hiện. TODO(Phúc): điền link Chính sách dữ liệu. */
+export const privacyHref = '';
