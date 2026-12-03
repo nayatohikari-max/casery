@@ -930,39 +930,34 @@
   inset: 0;
   animation: lp-cut-in 0.9s ease both;
 }
-.lp-cut__img,
-.lp-cut__street {
+.lp-cut__bg,
+.lp-cut__fg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.lp-cut__img {
   object-fit: cover;
   object-position: var(--fx) var(--fy);
   transform-origin: var(--fx) var(--fy);
-  transform: scale(var(--s1));
-  animation: lp-push 8s linear both;
 }
-.lp-cut__img[data-tone='noir'] {
-  filter: grayscale(1) contrast(1.3) brightness(0.78);
+/* Nền đẩy chậm, nhân vật đẩy nhanh hơn rồi khớp lại ở cuối khung: tạo chiều sâu. */
+.lp-cut__bg {
+  animation: lp-push-bg 7s cubic-bezier(0.2, 0.6, 0.35, 1) both;
 }
-.lp-cut__img[data-tone='red'] {
-  filter: saturate(0.7) contrast(1.15) brightness(0.85);
+.lp-cut__fg {
+  animation: lp-push-fg 7s cubic-bezier(0.2, 0.6, 0.35, 1) both;
 }
-.lp-cut__img[data-tone='dim'] {
-  filter: grayscale(0.35) contrast(1.1) brightness(0.7);
-}
-.lp-cut__walker {
-  position: absolute;
-  bottom: 14%;
-  left: 50%;
-  height: 52%;
-  filter: brightness(0);
-  transform: translateX(-60%);
+.lp-cut__fg[data-walk='true'] {
   animation:
-    lp-walk 6s cubic-bezier(0.25, 0.6, 0.4, 1) both,
-    lp-bob 0.5s ease-in-out 12 alternate;
+    lp-walk-in 5s cubic-bezier(0.25, 0.6, 0.4, 1) both,
+    lp-bob 0.45s ease-in-out 10 alternate;
+}
+@media (max-aspect-ratio: 1/1) {
+  .lp-cut__bg,
+  .lp-cut__fg {
+    object-position: var(--mx) var(--fy);
+    transform-origin: var(--mx) var(--fy);
+  }
 }
 .lp-cut__rain {
   position: absolute;
@@ -1077,19 +1072,24 @@
     opacity: 0;
   }
 }
-@keyframes lp-push {
+@keyframes lp-push-bg {
   from {
-    transform: scale(var(--s0));
+    transform: scale(1.07);
   }
 }
-@keyframes lp-walk {
+@keyframes lp-push-fg {
   from {
-    left: 8%;
+    transform: scale(1.14) translateY(2%);
+  }
+}
+@keyframes lp-walk-in {
+  from {
+    transform: translateX(-22%);
   }
 }
 @keyframes lp-bob {
   to {
-    translate: 0 -1.2%;
+    translate: 0 -0.8%;
   }
 }
 @keyframes lp-rain {
@@ -1097,22 +1097,10 @@
     background-position: -40px 220px;
   }
 }
-/* Màn hình dọc: ảnh đã bị cắt hai bên nên phóng ít lại. */
-@media (max-aspect-ratio: 1/1) {
-  .lp-cut__img {
-    transform: scale(max(1, calc(var(--s1) * 0.6)));
-    animation-name: lp-push-tall;
-  }
-}
-@keyframes lp-push-tall {
-  from {
-    transform: scale(max(1, calc(var(--s0) * 0.6)));
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .lp-cut__stage,
-  .lp-cut__img,
-  .lp-cut__walker,
+  .lp-cut__bg,
+  .lp-cut__fg,
   .lp-cut__rain,
   .lp-cut__caret,
   .lp-cut__hint,
@@ -1174,8 +1162,5 @@
   .lp-sheet .lp-quest,
   .lp-sheet .lp-items {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .lp-cut__walker {
-    height: 40%;
   }
 }

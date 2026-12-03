@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation, type MessageKey } from '../i18n';
-import { landingAsset } from './data';
 import { usePrefersReducedMotion } from './useReducedMotion';
 
 /** Thời gian giữ một khung sau khi chữ gõ xong, rồi tự sang khung sau. */
@@ -10,104 +9,30 @@ const FADE_MS = 700;
 
 type Shot = {
   line: MessageKey;
-  /** Ảnh và tiêu điểm máy quay đẩy vào; không có thì là cảnh phố đêm vẽ bằng SVG. */
-  image?: { file: string; x: number; y: number; from: number; to: number; tone: string };
+  /** Ảnh trong public/assets/intro, render từ design/3d/intro-cutscene.blend. */
+  name: string;
+  /** Có lớp nhân vật riêng (nền trong suốt) để đẩy nhanh hơn nền, tạo chiều sâu. */
+  fg?: boolean;
+  /** Tiêu điểm máy quay (%), cũng là chỗ giữ lại khi màn hình hẹp phải cắt hai bên. */
+  x: number;
+  y: number;
+  /** Tiêu điểm ngang riêng cho màn hình dọc (điện thoại), nếu khác x. */
+  mx?: number;
+  walk?: boolean;
   rain?: boolean;
   quote?: boolean;
 };
 
-/**
- * Lời dẫn là bản nháp dựa trên mô tả Vụ án 001 (CEO nghi bạn gái là gián điệp).
- * Nhóm nội dung sửa trong i18n, khóa intro.1 đến intro.5.
- */
+/** Giới thiệu CASERY nói chung, không gắn với vụ án nào. Sửa lời trong i18n, khóa intro.1 đến intro.5. */
 const shots: Shot[] = [
-  { line: 'intro.1', rain: true },
-  {
-    line: 'intro.2',
-    rain: true,
-    image: { file: 'fb-cover.webp', x: 51, y: 68, from: 2.7, to: 2.3, tone: 'noir' },
-  },
-  {
-    line: 'intro.3',
-    rain: true,
-    image: { file: 'fb-cover.webp', x: 47, y: 26, from: 2.1, to: 1.8, tone: 'noir' },
-  },
-  {
-    line: 'intro.4',
-    quote: true,
-    image: { file: 'fb-cover.webp', x: 78, y: 22, from: 1.4, to: 1.6, tone: 'red' },
-  },
-  {
-    line: 'intro.5',
-    image: { file: 'chapter1.webp', x: 50, y: 18, from: 1.15, to: 1, tone: 'dim' },
-  },
+  { line: 'intro.1', name: 'shot1', fg: true, x: 42, y: 55, walk: true, rain: true },
+  { line: 'intro.2', name: 'shot2', x: 50, y: 45 },
+  { line: 'intro.3', name: 'shot3', fg: true, x: 62, y: 45, mx: 84 },
+  { line: 'intro.4', name: 'shot4', fg: true, x: 50, y: 55 },
+  { line: 'intro.5', name: 'shot5', fg: true, x: 42, y: 50, mx: 40, quote: true },
 ];
 
-/** Phố đêm: hàng nhà tối, cột đèn, mặt đường ướt; thám tử đi bộ vào vùng sáng. */
-function Street() {
-  const windows = [
-    [92, 420],
-    [132, 470],
-    [250, 380],
-    [290, 440],
-    [470, 330],
-    [510, 390],
-    [1130, 360],
-    [1170, 420],
-    [1330, 300],
-    [1370, 380],
-    [1490, 440],
-  ];
-  return (
-    <>
-      <svg className="lp-cut__street" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="cut-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#060608" />
-            <stop offset="1" stopColor="#24121a" />
-          </linearGradient>
-          <radialGradient id="cut-glow" cx="0.5" cy="0" r="1">
-            <stop offset="0" stopColor="#f3efe6" stopOpacity="0.34" />
-            <stop offset="1" stopColor="#f3efe6" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="cut-pool" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#f3efe6" stopOpacity="0.22" />
-            <stop offset="1" stopColor="#f3efe6" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#cut-sky)" />
-        <path
-          d="M0 900V360h70v-40h120v120h60V300h110v-60h90v80h110v580ZM1050 900V330h90v-50h100v120h80V250h120v90h70v90h90v470Z"
-          fill="#120f13"
-        />
-        <path d="M560 900V470h130v-50h100v80h120v-40h110v440Z" fill="#0d0b0e" />
-        {windows.map(([x, y], i) => (
-          <rect
-            key={`${x}-${y}`}
-            x={x}
-            y={y}
-            width="18"
-            height="26"
-            fill={i % 4 === 2 ? '#d8232c' : '#f3efe6'}
-            opacity={i % 4 === 2 ? 0.8 : 0.32}
-          />
-        ))}
-        <rect y="720" width="1600" height="180" fill="#09080a" />
-        <path d="M0 724H1600" stroke="#f3efe6" strokeOpacity="0.14" strokeWidth="3" />
-        <polygon points="1000,250 760,720 1240,720" fill="url(#cut-glow)" />
-        <ellipse cx="1000" cy="760" rx="300" ry="46" fill="url(#cut-pool)" />
-        <rect x="992" y="230" width="16" height="490" fill="#050506" />
-        <path d="M1000 236q-10-40 40-40h40" stroke="#050506" strokeWidth="12" fill="none" />
-        <path d="M972 236h56l-10 22h-36Z" fill="#050506" />
-        <rect x="980" y="254" width="40" height="6" fill="#f3efe6" />
-        {[810, 940, 1080, 1180].map((x) => (
-          <rect key={x} x={x} y="790" width="6" height="60" fill="#f3efe6" opacity="0.12" />
-        ))}
-      </svg>
-      <img className="lp-cut__walker" src={landingAsset('detective-3d.png')} alt="" />
-    </>
-  );
-}
+const introAsset = (file: string) => import.meta.env.BASE_URL + 'assets/intro/' + file;
 
 /**
  * Đoạn mở đầu kiểu cắt cảnh trong game, chạy trước màn logo ở lần đầu vào
@@ -123,6 +48,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const shot = shots[index]!;
   const chars = Array.from(t(shot.line));
+  const focus = {
+    '--fx': `${shot.x}%`,
+    '--fy': `${shot.y}%`,
+    '--mx': `${shot.mx ?? shot.x}%`,
+  } as CSSProperties;
   const full = reduced || typed >= chars.length;
 
   const next = useCallback(() => {
@@ -135,6 +65,14 @@ export function Intro({ onDone }: { onDone: () => void }) {
   }, [ending, full, index]);
 
   useEffect(() => box.current?.focus({ preventScroll: true }), []);
+
+  // Tải trước ảnh các khung sau để chuyển khung không bị trống.
+  useEffect(() => {
+    for (const { name, fg } of shots) {
+      new Image().src = introAsset(`${name}-bg.webp`);
+      if (fg) new Image().src = introAsset(`${name}-fg.webp`);
+    }
+  }, []);
 
   useEffect(() => {
     if (full || ending) return;
@@ -168,7 +106,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [next]);
 
-  const image = shot.image;
   return (
     <div
       className="lp-cut"
@@ -181,29 +118,21 @@ export function Intro({ onDone }: { onDone: () => void }) {
       onClick={next}
     >
       <div className="lp-cut__stage" key={index} aria-hidden="true">
-        {image ? (
-          <img
-            className="lp-cut__img"
-            data-tone={image.tone}
-            src={landingAsset(image.file)}
-            alt=""
-            style={
-              {
-                '--fx': `${image.x}%`,
-                '--fy': `${image.y}%`,
-                '--s0': image.from,
-                '--s1': image.to,
-              } as CSSProperties
-            }
-          />
-        ) : (
-          <Street />
-        )}
+        <img className="lp-cut__bg" src={introAsset(`${shot.name}-bg.webp`)} alt="" style={focus} />
         {shot.rain && <div className="lp-cut__rain" />}
+        {shot.fg && (
+          <img
+            className="lp-cut__fg"
+            data-walk={shot.walk ?? false}
+            src={introAsset(`${shot.name}-fg.webp`)}
+            alt=""
+            style={focus}
+          />
+        )}
         <div className="lp-cut__fx" />
       </div>
       <div className="lp-cut__top" aria-hidden="true">
-        <span>{t('case.number')}</span>
+        <span>{t('brand')}</span>
         <span>
           {String(index + 1).padStart(2, '0')} / {String(shots.length).padStart(2, '0')}
         </span>

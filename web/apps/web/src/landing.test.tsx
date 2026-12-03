@@ -124,7 +124,7 @@ describe('trang chủ', () => {
     await user.click(screen.getByRole('button', { name: 'Cài đặt' }));
     await user.click(screen.getByRole('button', { name: 'Xem lại đoạn mở đầu' }));
     const intro = screen.getByRole('dialog', { name: 'Đoạn mở đầu' });
-    expect(within(intro).getByText(/Gần nửa đêm/, { selector: '[aria-live]' })).toBeTruthy();
+    expect(within(intro).getByText(/chưa bao giờ hết bí ẩn/, { selector: '[aria-live]' })).toBeTruthy();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await user.click(screen.getByRole('button', { name: 'English' }));
