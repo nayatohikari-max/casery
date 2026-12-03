@@ -42,10 +42,23 @@ describe('trang chủ', () => {
       within(main)
         .getAllByRole('heading', { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(['Is My Girlfriend a Spy?', 'Tính năng', 'Cách chơi', 'Yêu cầu máy']);
+    ).toEqual(['Chọn vụ án', 'Cách chơi', 'Tính năng', 'Yêu cầu máy']);
+    expect(
+      within(main).getByRole('heading', { level: 3, name: 'Is My Girlfriend a Spy?' }),
+    ).toBeTruthy();
     expect(within(main).getByText(/chỉ riêng mình thấy/)).toBeTruthy();
     expect(main.querySelector('video, form, details')).toBeNull();
-    expect(within(main).getAllByRole('link')).toHaveLength(1);
+    // Menu chính: mục đầu mở trang vụ án, các mục còn lại cuộn tới màn tương ứng.
+    const menu = within(main).getByRole('navigation', { name: 'Menu chính' });
+    expect(within(menu).getByRole('link', { name: 'Bắt đầu phá án' }).getAttribute('href')).toBe(
+      '/menu',
+    );
+    expect(
+      within(menu)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Chọn vụ án', 'Cách chơi', 'Tính năng', 'Kiểm tra máy']);
+    expect(within(main).getAllByRole('link')).toHaveLength(2);
     await user.click(within(main).getByRole('link', { name: 'Xem vụ án' }));
     expect(container.querySelector('video')?.controls).toBe(true);
   });

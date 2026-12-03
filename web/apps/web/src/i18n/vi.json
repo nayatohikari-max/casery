@@ -175,5 +175,19 @@
   "support.prepare": "Chuẩn bị email",
   "support.openEmail": "Mở ứng dụng email",
   "support.emailReady": "Bản nháp đã sẵn sàng. Yêu cầu chưa được gửi.",
-  "features.preview": "Các tính năng của bản demo."
+  "features.preview": "Các tính năng của bản demo.",
+  "menu.start": "Bắt đầu phá án",
+  "menu.cases": "Chọn vụ án",
+  "menu.howto": "Cách chơi",
+  "menu.features": "Tính năng",
+  "menu.system": "Kiểm tra máy",
+  "menu.label": "Menu chính",
+  "menu.hint": "↑ ↓ để chọn · Enter để vào",
+  "hud.chapter": "Vụ án 001 · Chương 1",
+  "hud.demo": "Bản demo",
+  "case.locked": "Vụ án chưa mở khóa",
+  "steps.mission": "Nhiệm vụ",
+  "req.ok": "Đạt",
+  "req.warn": "Nên đổi",
+  "req.check": "Tự kiểm tra"
 }

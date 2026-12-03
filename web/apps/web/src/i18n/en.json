@@ -175,5 +175,19 @@
   "support.prepare": "Prepare email",
   "support.openEmail": "Open email app",
   "support.emailReady": "Your draft is ready. Your request has not been sent.",
-  "features.preview": "Features in the demo."
+  "features.preview": "Features in the demo.",
+  "menu.start": "Start investigating",
+  "menu.cases": "Select case",
+  "menu.howto": "How to play",
+  "menu.features": "Features",
+  "menu.system": "System check",
+  "menu.label": "Main menu",
+  "menu.hint": "↑ ↓ to choose · Enter to select",
+  "hud.chapter": "Case 001 · Chapter 1",
+  "hud.demo": "Demo build",
+  "case.locked": "Locked case",
+  "steps.mission": "Mission",
+  "req.ok": "OK",
+  "req.warn": "Switch",
+  "req.check": "Check yourself"
 }

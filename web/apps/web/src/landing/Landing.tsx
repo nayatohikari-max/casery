@@ -6,6 +6,15 @@ import './landing.css';
 
 export function Landing() {
   const landing = useRef<HTMLElement>(null);
+  // Trang chủ luôn dùng bảng màu tối kiểu game, kể cả thanh menu trên cùng.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.page = 'landing';
+    return () => {
+      delete root.dataset.page;
+    };
+  }, []);
+
   useEffect(() => {
     if (
       !landing.current ||
@@ -32,8 +41,8 @@ export function Landing() {
       <main className="lp" ref={landing}>
         <Hero />
         <CaseFile />
-        <Features />
         <Steps />
+        <Features />
         <Requirements />
       </main>
       <Footer />
