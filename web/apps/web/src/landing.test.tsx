@@ -105,14 +105,18 @@ describe('trang chủ', () => {
   });
 });
 
-describe('cảnh hero SVG', () => {
-  it('hiện cảnh SVG trang trí, đứng yên ở tư thế ngồi khi giảm chuyển động', () => {
+describe('cảnh hero', () => {
+  it('phòng SVG cùng thám tử 3D; giảm chuyển động thì chỉ hiện ảnh tĩnh', () => {
     renderAt('/');
     const scene = document.querySelector('.lp-hero .hero-scene')!;
-    expect(scene.querySelectorAll('svg').length).toBe(3);
+    expect(scene.querySelectorAll('svg').length).toBe(2);
     expect(scene.getAttribute('aria-hidden')).toBe('true');
     expect(scene.closest('.lp-hero__frame')!.getAttribute('aria-hidden')).toBe('true');
-    expect(document.querySelector('.lp-hero img')).toBeNull();
+    const still = scene.querySelector('.hero-3d__still')!;
+    expect(still.getAttribute('alt')).toBe('');
+    expect(still.getAttribute('src')).toMatch(/assets\/landing\/detective-3d\.png$/);
+    // Môi trường test coi như giảm chuyển động: không tải three.js.
+    expect(scene.querySelector('.hero-3d')!.classList.contains('is-live')).toBe(false);
   });
 });
 
